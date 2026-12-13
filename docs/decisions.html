@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gspec open decisions</title>
+<meta name="claude:search" content="A phone-friendly decision sheet with ten open questions about a game-spec tool for Godot projects. Each card shows the question, the options and a recommended choice; you tap an option, add a note if you like, then copy all your answers as text. It looks like a ruled planning form with brick-red highlights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#111,#eeeae4);--mute:light-dark(#5c5852,#a8a29a);--line:light-dark(#d4cfc7,#38332e);--acc:light-dark(#c8371e,#ff6a4d);--accbg:light-dark(#fbe4de,#3a1d16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0 0 10px;font-weight:700}
+.lede{color:var(--mute);margin:0 0 18px;max-width:60ch}
+.prog{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+.prog p{margin:6px 0 0;font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+article{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}
+article.done{border-color:var(--acc)}
+.num{font-weight:700;color:var(--acc);font-size:14px}
+h2{font-size:20px;line-height:1.2;margin:4px 0 6px}
+.why{color:var(--mute);font-size:15px;margin:0 0 12px}
+.opts{display:grid;gap:8px}
+button.o{all:unset;box-sizing:border-box;display:block;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg)}
+button.o b{display:block;font-weight:600}
+button.o span{display:block;font-size:14px;color:var(--mute)}
+button.o em{font-style:normal;font-size:13px;font-weight:700;color:var(--acc);margin-left:6px}
+button.o[aria-pressed=true]{border-color:var(--acc);background:var(--accbg)}
+button.o:focus-visible,button.cta:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+textarea{width:100%;margin-top:10px;font:16px/1.4 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px;resize:vertical}
+.foot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom,0px))}
+.foot .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button.cta{all:unset;box-sizing:border-box;min-height:48px;padding:12px 18px;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;cursor:pointer;text-align:center;flex:1 1 200px}
+button.cta.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line);flex:1 1 140px}
+button.cta{flex-basis:140px}
+#msg{font-size:14px;color:var(--mute);flex:1 1 100%}#msg:empty{display:none}
+pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;display:none}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Ten decisions before we build gspec</h1>
+    <p class="lede">Tap one option per card. My pick is marked "recommended", and tapping "Use all recommendations" fills in every untouched card. Then copy your answers and paste them into the chat.</p>
+    <div class="prog"><div class="bar"><i id="fill"></i></div><p><span id="count">0 of 10 decided</span><span>Choices are saved on this device</span></p></div>
+  </div>
+</header>
+<main class="band" style="padding-top:0"><div class="wrap" id="list"></div><pre id="out"></pre></main>
+<footer class="foot"><div class="wrap">
+  <button class="cta alt" id="rec" type="button">Use all recommendations</button>
+  <button class="cta" id="copy" type="button">Copy my answers</button>
+  <span id="msg"></span>
+</div></footer>
+<script>
+{
+const D=[
+ {id:'D1',q:'What should the tool be called?',why:'It shows up in every command, install line and agent instruction.',o:[
+  ['gspec','Short and says what it is. Need to check crates.io and Homebrew for name clashes.',1],
+  ['godspec','More Godot-flavoured, a bit longer.'],
+  ['gaw','Short for "Godot Agent Workflow".']]},
+ {id:'D2',q:'Frontmatter syntax at the top of each spec?',why:'This is the machine-readable header that agents write and the tool validates.',o:[
+  ['YAML (---)','GitHub shows it as a table, and agents write it reliably. Parsed in strict mode.',1],
+  ['TOML (+++)','Rust handles it natively and it has fewer surprises, but GitHub doesn\'t render it.']]},
+ {id:'D3',q:'One file per spec, or several?',why:'Affects how fast you can review a spec.',o:[
+  ['Single spec.md','One scroll with fixed landmarks. Agent-only parts stay collapsed. Can be exported to split files.',1],
+  ['Several files','The OpenSpec style: proposal, specs, design and tasks as separate files.']]},
+ {id:'D4',q:'Where do specs live?',why:'Specs need to sit close to the code and PRs they describe.',o:[
+  ['In the game repo (gamespec/)','Specs, code and PRs stay together.',1],
+  ['A separate design repo','Better if several games share systems.']]},
+ {id:'D5',q:'Who can approve a spec?',why:'Approval is the human-only gate before agents build.',o:[
+  ['GitHub-native','An approving review or label from a listed maintainer, verified by gspec. The local approve command covers solo work.',1],
+  ['Local command only','Run interactively by a human at a terminal.'],
+  ['Anyone, with a flag','The simplest option, and the weakest gate.']]},
+ {id:'D6',q:'Default language for new games?',why:'Decides the templates, how code drift is detected and which test framework is used.',o:[
+  ['Per project','Set in gspec.toml. A setup spec forces the choice through a decision record.',1],
+  ['Always GDScript',''],
+  ['Always C#','']]},
+ {id:'D7',q:'Test framework for automated checks?',why:'Used by gspec verify to run the automated rows.',o:[
+  ['Support both','Through adapters. gdUnit4 by default for C#, GUT for GDScript.',1],
+  ['GUT only',''],
+  ['gdUnit4 only','']]},
+ {id:'D8',q:'Should gspec ever call an AI model itself?',why:'Keeps the tool deterministic, or doesn\'t.',o:[
+  ['Never','Agents bring the intelligence; the tool brings the rules.',1],
+  ['Optionally','For example, an extra review pass you can turn on.']]},
+ {id:'D9',q:'Rendered images: commit them or build them in CI?',why:'Decides whether issues and PRs show visuals without a build step.',o:[
+  ['Commit them','Visible right away on GitHub, including on a phone. A freshness check keeps them current.',1],
+  ['CI artifacts','Keeps the repo smaller, but images need a build to view.']]},
+ {id:'D10',q:'High-fidelity UI mockups?',why:'How the UI sections of a spec get their pictures.',o:[
+  ['HTML for v1','Screenshotted in headless Chromium. Later, compare against real Godot captures.',1],
+  ['Godot screenshots from the start','More accurate but much harder to set up.']]}
+];
+const KEY='gspec-decisions-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const list=document.getElementById('list');
+function render(){
+ list.innerHTML=D.map((d,i)=>{const s=S[d.id]||{};return `<article id="c-${d.id}" class="${s.pick!=null?'done':''}">
+  <div class="num">${d.id}</div><h2>${esc(d.q)}</h2><p class="why">${esc(d.why)}</p>
+  <div class="opts">${d.o.map((o,j)=>`<button class="o" type="button" data-d="${i}" data-j="${j}" aria-pressed="${s.pick===j}"><b>${esc(o[0])}${o[2]?'<em>recommended</em>':''}</b>${o[1]?`<span>${esc(o[1])}</span>`:''}</button>`).join('')}</div>
+  <textarea id="n-${d.id}" data-d="${i}" placeholder="Optional note or other answer">${esc(s.note||'')}</textarea>
+ </article>`}).join('');
+ upd();
+}
+function upd(){
+ const n=D.filter(d=>S[d.id]&&(S[d.id].pick!=null||S[d.id].note)).length;
+ document.getElementById('fill').style.width=(n*10)+'%';
+ document.getElementById('count').textContent=n+' of 10 decided';
+}
+list.addEventListener('click',e=>{const b=e.target.closest('button.o');if(!b)return;
+ const d=D[+b.dataset.d];const s=S[d.id]=S[d.id]||{};s.pick=+b.dataset.j;save();
+ const card=b.closest('article');card.classList.add('done');
+ card.querySelectorAll('button.o').forEach(x=>x.setAttribute('aria-pressed',x===b));upd();});
+list.addEventListener('input',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;
+ const d=D[+t.dataset.d];(S[d.id]=S[d.id]||{}).note=t.value;save();upd();});
+document.getElementById('rec').addEventListener('click',()=>{
+ D.forEach(d=>{const s=S[d.id]=S[d.id]||{};if(s.pick==null)s.pick=d.o.findIndex(o=>o[2]);});save();render();
+ document.getElementById('msg').textContent='Filled the recommended option into every card you hadn\'t touched.';});
+function text(){return 'My gspec decisions:\n'+D.map(d=>{const s=S[d.id]||{};
+ const p=s.pick!=null?d.o[s.pick][0]:'(no pick)';return `${d.id} ${d.q} → ${p}${s.note?' — note: '+s.note:''}`}).join('\n');}
+document.getElementById('copy').addEventListener('click',async()=>{
+ const t=text(),out=document.getElementById('out'),m=document.getElementById('msg');
+ try{await navigator.clipboard.writeText(t);m.textContent='Copied. Paste it into the chat.';out.style.display='none';}
+ catch(e){out.textContent=t;out.style.display='block';m.textContent='Couldn\'t copy automatically. Press and hold the text below to copy it.';out.scrollIntoView({block:'center'});}
+});
+render();
+}
+</script>
+</body>
+</html>
