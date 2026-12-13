@@ -15,7 +15,7 @@
 flowchart TB
     subgraph D["⚙️ Deterministic (gamespec, blocks)"]
         d1["Structure: sections, order, headings"]
-        d2["Schema: metadata block, tables, typed blocks"]
+        d2["Schema: issue fields, tables, typed blocks"]
         d3["References: REQ, {param}, GS-ids, assets, files"]
         d4["Consistency: frames ↔ seconds, ranges, weights = 100%"]
         d5["Drift: spec ↔ Godot project ↔ approval hash"]
@@ -26,7 +26,7 @@ flowchart TB
         a2["Missing edge cases?"]
         a3["Over-scoped? Should it split?"]
         a4["Better Godot approach?"]
-        a5["Conflicts with existing system issues?"]
+        a5["Conflicts with existing wiki system pages?"]
     end
     subgraph H["👤 Human (approves)"]
         h1["Is it fun / on-vision?"]
@@ -44,7 +44,7 @@ flowchart TB
 
 | ID | Rule | Sev | Fix |
 |----|------|:---:|:---:|
-| GS101 | Metadata block present, valid TOML, valid against the schema version | ⛔ | |
+| GS101 | Required issue fields set (issue type, Spec type, Tier, Spec status) and consistent (Spec type belongs to the issue type's family) | ⛔ | |
 | GS102 | Required sections for `type` × `tier` present | ⛔ | 🔧 inserts stub |
 | GS103 | Sections in canonical order | ⛔ | 🔧 reorders |
 | GS104 | Heading text exactly matches canonical names | ⛔ | 🔧 |
@@ -63,7 +63,7 @@ flowchart TB
 | GS201 | REQ ID format `REQ-<AREA>-<NNN>` and unique across the repo | ⛔ | |
 | GS202 | Each REQ has exactly one EARS sentence using a known keyword pattern | ⛔ | |
 | GS203 | Each REQ has ≥ 1 scenario (GIVEN / WHEN / THEN) | ⛔ | |
-| GS204 | In change issues: each REQ carries a delta tag; `MODIFIED`/`REMOVED` IDs exist in a system issue | ⛔ | |
+| GS204 | In change issues: each REQ carries a delta tag; `MODIFIED`/`REMOVED` IDs exist on a wiki system page | ⛔ | |
 | GS205 | Each REQ covered by ≥ 1 verification row | ⛔ | |
 | GS206 | Playtest rows have a measurable `Pass when` (number, ratio or observable event) | ⚠️ | |
 | GS207 | Each REQ covered by ≥ 1 task (after slicing) | ⛔ | |
@@ -89,7 +89,7 @@ flowchart TB
 | GS402 | Mermaid block parses (validated during render) | ⛔ | |
 | GS403 | State names in `stateDiagram` match the states named in REQ `WHILE` clauses | ⚠️ | |
 | GS404 | `gamespec-map` legend covers all glyphs; rows equal width | ⛔ | |
-| GS405 | Rendered images are fresh (source hash matches the sidecar on the `gamespec-assets` branch) | ⛔ | 🔧 re-render |
+| GS405 | Rendered images are fresh (source hash matches the sidecar in the wiki's `_assets/`) | ⛔ | 🔧 re-render |
 | GS406 | Image links resolve; alt text present | ⛔ | |
 | GS407 | UI-flow graph: every screen reachable and has a back/exit edge | ⚠️ | |
 | GS408 | Dialogue/quest graph has no dead ends (except marked terminals) | ⚠️ | |
@@ -119,6 +119,7 @@ All thresholds are configurable in `gamespec.toml`.
 | GS605 | Physics layer names exist in `project.godot` `[layer_names]` | ⚠️ |
 | GS606 | Paths in the asset table exist when state = `final` | ⛔ at verify |
 | GS607 | Autoloads referenced in Technical Approach exist | ⚠️ |
+| GS608 | Language matches platforms: C# projects can't target `web`; GDScript only when `web` is a platform (R6) | ⛔ |
 
 ### GS7xx: Lifecycle and process
 
@@ -129,7 +130,9 @@ All thresholds are configurable in `gamespec.toml`.
 | GS703 | Status transition is legal (see the lifecycle diagram) | ⛔ |
 | GS704 | `depends_on` specs exist and aren't `rejected` | ⛔ |
 | GS705 | PR mentions ≥ 1 task or REQ of an approved spec (PR mode) | ⚠️ |
-| GS706 | Mirrored labels/fields match the metadata block | ⚠️ 🔧 |
+| GS706 | Status field transition is legal and its gates hold (e.g. `approved` ⇒ approval fields set and hash matches) | ⛔ |
+| GS708 | Approver allowed by `[approval]` policy (agents only for configured tiers) | ⛔ |
+| GS709 | Pillars/Systems field options match the wiki pages | ⚠️ 🔧 |
 | GS707 | Pillars and systems referenced exist | ⛔ |
 
 ## Output formats

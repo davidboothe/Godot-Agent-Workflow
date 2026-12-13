@@ -1,15 +1,7 @@
-<!-- Example body of GitHub issue #37 · title: "Brainstorm: World 1 enemies" · labels: kind:brainstorm -->
-<details><summary>gamespec metadata</summary>
-
-```toml
-gamespec = 1
-kind = "brainstorm"
-topic = "Enemy roster for World 1"
-pillars = ["readable-combat", "fast-movement"]
-```
-
-</details>
-
+<!--
+Example body of GitHub issue #37 · title: "Brainstorm: World 1 enemies"
+Native GitHub data: Issue type = Discovery · Spec type = brainstorm · Pillars = readable-combat, fast-movement
+-->
 
 ## Prompt
 

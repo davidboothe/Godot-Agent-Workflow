@@ -1,23 +1,12 @@
-<!-- Example body of GitHub issue #42 · title: "Player dash" · labels: type:mechanic, tier:M, status:ready -->
-<details><summary>gamespec metadata</summary>
-
-```toml
-gamespec = 1
-type = "mechanic"
-tier = "M"
-status = "ready"
-pillars = ["fast-movement", "readable-combat"]
-systems = ["movement", "player", "hud"]
-depends_on = ["#40"]
-
-[approval]  # written by `gamespec approve`, never by hand
-by = ""
-at = ""
-hash = ""
-```
-
-</details>
-
+<!--
+Example body of GitHub issue #42 · title: "Player dash"
+Native GitHub data (the truth for metadata, decision R3):
+  Issue type:  Gameplay
+  Fields:      Spec type = mechanic · Tier = M · Spec status = ready · Pillars = fast-movement, readable-combat
+               Systems = movement, player, hud · Spec format = 1 · Approved by / Approved at / Spec hash = (empty until approved)
+  Blocked by:  #40
+  Sub-issues:  #43–#48 (created by `gamespec slice`)
+-->
 
 ## TL;DR
 
@@ -27,7 +16,7 @@ hash = ""
 | **Why** | Pillar *fast-movement*: skilled players cut through levels and slip past attacks |
 | **Player sees** | Afterimage trail, whoosh, a HUD pip that empties and refills |
 | **Size / risk** | M · medium: touches collision, the player state machine and the HUD |
-| **Touches** | #12 movement · player · hud |
+| **Touches** | [Movement](../wiki/System-Movement.md) · player · hud |
 | **Review focus** | ① [State machine](#state-machine) ② [Tuning ranges](#tuning) ③ [HUD mockup](#hud) |
 
 ```mermaid
@@ -197,9 +186,9 @@ One pip under the health bar. Full = ready, radial fill while cooling. The secon
 
 | State: ready | State: cooling |
 |---|---|
-| ![HUD ready](../assets-branch/issue-42/hud-mockup.ready.png) | ![HUD cooling](../assets-branch/issue-42/hud-mockup.cooling.png) |
+| ![HUD ready](../wiki/_assets/issue-42/hud-mockup.ready.png) | ![HUD cooling](../wiki/_assets/issue-42/hud-mockup.cooling.png) |
 
-Source: [`hud-mockup.html`](../assets-branch/issue-42/hud-mockup.html). In the real issue, images are linked from the `gamespec-assets` branch, pinned to a commit.
+Source: [`hud-mockup.html`](../wiki/_assets/issue-42/hud-mockup.html). In the real issue, images are linked from the wiki repository (`_assets/issue-42/`), outside the codebase.
 
 ### Feedback cues
 
@@ -225,15 +214,15 @@ Source: [`hud-mockup.html`](../assets-branch/issue-42/hud-mockup.html). In the r
 ## Tuning
 
 ```gamespec-tuning
-dash_distance:         { default: 96,   unit: px,    min: 48,   max: 160,  export: Player.dash_distance }
-dash_duration:         { default: 0.15, unit: s,     min: 0.08, max: 0.3,  export: Player.dash_duration }
-dash_cooldown:         { default: 0.6,  unit: s,     min: 0.2,  max: 2.0,  export: Player.dash_cooldown }
-iframe_window:         { default: 0.1,  unit: s,     min: 0,    max: 0.15, export: Player.iframe_window, constraint: "<= dash_duration" }
-air_dashes:            { default: 1,    unit: count, min: 0,    max: 3,    export: Player.air_dashes }
-dash_buffer:           { default: 0.1,  unit: s,     min: 0,    max: 0.2,  export: Player.dash_buffer }
-dash_exit_speed_ratio: { default: 0.4,  unit: ratio, min: 0,    max: 1,    export: Player.dash_exit_speed_ratio }
-dash_shake:            { default: 2,    unit: px,    min: 0,    max: 6,    export: CameraRig.dash_shake }
-dodge_hitstop:         { default: 0.05, unit: s,     min: 0,    max: 0.1,  export: HitStop.dodge_duration }
+dash_distance =         { default = 96, unit = "px", min = 48, max = 160, export = "Player.DashDistance" }
+dash_duration =         { default = 0.15, unit = "s", min = 0.08, max = 0.3, export = "Player.DashDuration" }
+dash_cooldown =         { default = 0.6, unit = "s", min = 0.2, max = 2.0, export = "Player.DashCooldown" }
+iframe_window =         { default = 0.1, unit = "s", min = 0, max = 0.15, export = "Player.IframeWindow", constraint = "<= dash_duration" }
+air_dashes =            { default = 1, unit = "count", min = 0, max = 3, export = "Player.AirDashes" }
+dash_buffer =           { default = 0.1, unit = "s", min = 0, max = 0.2, export = "Player.DashBuffer" }
+dash_exit_speed_ratio = { default = 0.4, unit = "ratio", min = 0, max = 1, export = "Player.DashExitSpeedRatio" }
+dash_shake =            { default = 2, unit = "px", min = 0, max = 6, export = "CameraRig.DashShake" }
+dodge_hitstop =         { default = 0.05, unit = "s", min = 0, max = 0.1, export = "HitStop.DodgeDuration" }
 ```
 
 Implied dash speed = {dash_distance} / {dash_duration} = 640 px/s (run speed is 180 px/s).

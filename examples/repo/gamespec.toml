@@ -1,19 +1,45 @@
-# Example project config for gamespec (proposed format, not yet implemented)
-version = "0.1"          # gamespec version this repo is pinned to
-id_prefix = "GS"
+# Example project config for gamespec (proposed format, not yet implemented).
+# This is the only gamespec file in the game's codebase. Specs live in GitHub issues;
+# living docs and images live in the GitHub wiki.
+version = "0.1"            # gamespec version this repo is pinned to
 
 [game]
 name = "Example Platformer"
 godot = "4.5"
-language = "csharp"      # decided: all games use C#
-platforms = ["desktop", "deck"]   # "web" pending R6: Godot 4 C# projects cannot export to Web
+language = "csharp"        # csharp (default) | gdscript — gdscript only when platforms include "web" (R6)
+platforms = ["desktop", "deck"]
 
-[areas]
-list = ["player", "combat", "enemies", "world-1", "ui", "audio"]
+[github]
+repo = "davidboothe/example-platformer"   # specs are this repo's issues (R4)
+wiki = true                                # living docs + images in davidboothe/example-platformer.wiki.git (R1)
+assets_dir = "_assets"                     # where rendered images go inside the wiki repo
 
-[tracker]
-kind = "github"
-repo = "davidboothe/example-platformer"
+# Native GitHub data is the truth for metadata (R3). `gamespec init` creates these.
+[github.issue_types]       # one native issue type per family
+families = ["Foundation", "Discovery", "Gameplay", "Content", "Interface",
+            "Presentation", "Systems", "Release", "Quality", "Meta"]
+
+[github.fields]            # custom issue fields (personal account or org level)
+spec_type   = { name = "Spec type",   data_type = "single_select" }   # the 70 fine-grained types
+tier        = { name = "Tier",        data_type = "single_select", options = ["S", "M", "L"] }
+status      = { name = "Spec status", data_type = "single_select", options = ["draft", "clarifying", "ready", "approved", "in-progress", "verifying", "done", "archived", "rejected"] }
+pillars     = { name = "Pillars",     data_type = "multi_select" }    # options synced from the Constitution wiki page
+systems     = { name = "Systems",     data_type = "multi_select" }    # options synced from System-* wiki pages
+approved_by = { name = "Approved by", data_type = "text" }
+approved_at = { name = "Approved at", data_type = "date" }
+spec_hash   = { name = "Spec hash",   data_type = "text" }
+format      = { name = "Spec format", data_type = "number" }
+
+[approval]                 # R5: configurable per project
+agents_may_approve = ["S"]                 # tiers an agent may approve: [] = never, ["S","M","L"] = always
+require_flag = true                        # `gamespec approve <n> --yes`
+# An approver counts as an agent when the GitHub account is a bot/app account,
+# or when gamespec detects a known agent environment (configurable list below).
+agent_markers = ["CLAUDECODE", "GAMESPEC_AGENT"]     # CLAUDECODE is set by Claude Code; add your other agents' markers
+
+[hooks]                    # D8: not used in v1. External commands that receive JSON on stdin
+# on_check   = "my-reviewer --mode check"     # advisory output only; never changes pass/fail
+# on_approve = "my-reviewer --mode summary"
 
 [readability]
 max_paragraph_words = 80
@@ -21,4 +47,4 @@ max_intent_sentences = 3
 read_time_minutes = { S = 2, M = 5, L = 10 }
 
 [verify]
-test_framework = "gdunit4"  # gut | gdunit4 (both supported; gdUnit4 tests C# directly)
+test_framework = "gdunit4" # gut | gdunit4 (both supported; gdUnit4 tests C# directly)

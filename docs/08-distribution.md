@@ -88,7 +88,7 @@ flowchart TB
 | Thing | Scheme | Promise |
 |-------|--------|---------|
 | Binary | SemVer `0.x` until the format stabilizes | Minor bumps may add rules (as warnings first) |
-| Spec format | `gamespec = 1` integer in the metadata block | A new integer only for breaking changes; `gamespec migrate` provided |
+| Spec format | *Spec format* number field on each issue | A new integer only for breaking changes; `gamespec migrate` provided |
 | Rules | Stable IDs; new rules start as ⚠️ for one minor version before becoming ⛔ | No surprise CI breakage |
 | JSON Schemas | `https://davidboothe.github.io/godot-agent-workflow/schema/v1/metadata.json` | Immutable per format version |
 | Action | `@v0` moving major tag + exact tags | Standard Actions practice |

@@ -1,23 +1,8 @@
-<!-- Example body of GitHub issue #51 · title: "Dash clips through thin walls at 30 fps" · labels: type:bug, tier:S, status:draft -->
-<details><summary>gamespec metadata</summary>
-
-```toml
-gamespec = 1
-type = "bug"
-tier = "S"
-status = "draft"
-pillars = ["fast-movement"]
-systems = ["movement"]
-depends_on = ["#42"]
-
-[approval]  # written by `gamespec approve`, never by hand
-by = ""
-at = ""
-hash = ""
-```
-
-</details>
-
+<!--
+Example body of GitHub issue #51 · title: "Dash clips through thin walls at 30 fps"
+Native GitHub data: Issue type = Quality · Spec type = bug · Tier = S · Spec status = draft
+                    Pillars = fast-movement · Systems = movement · Blocked by: none · Related: #42
+-->
 
 ## TL;DR
 
@@ -27,7 +12,7 @@ hash = ""
 | **Why** | Breaks REQ-DASH-005; can softlock the player inside geometry |
 | **Player sees** | Player pops through the wall or gets stuck in it |
 | **Size / risk** | S · high (softlock potential) |
-| **Touches** | #12 movement |
+| **Touches** | [Movement](../wiki/System-Movement.md) |
 | **Review focus** | ① [Repro](#behavior) ② [Fix scope](#scope) |
 
 ## Scope

@@ -28,12 +28,12 @@ flowchart LR
     end
     B1 -->|"promote cards"| S1
     S4 --> I1 --> V1
-    A1 -.->|"system issues updated"| B1
+    A1 -.->|"wiki updated"| B1
 ```
 
 | Command | Mode | What the agent does | What `gamespec` enforces |
 |---------|------|---------------------|-----------------------|
-| `/gamespec-brainstorm <topic>` | Loose | Proposes ideas as **idea cards**; asks provoking questions; may sketch quick visuals | Frontmatter only |
+| `/gamespec-brainstorm <topic>` | Loose | Proposes ideas as **idea cards**; asks provoking questions; may sketch quick visuals | Fields + card table only |
 | `/gamespec-spec <idea or #n>` | Strict | Creates or fills the spec issue from the type template; marks unknowns `[?]` | Full rule set; status = `draft` |
 | `/gamespec-clarify` | Strict | Asks you the `[?]` questions one at a time, with suggested answers; updates the spec | Re-check; `[?]` count goes down |
 | `/gamespec-review` | Strict | Renders visuals, opens the review page, summarizes "review focus" | `ready` gate; renders are fresh |
@@ -41,23 +41,14 @@ flowchart LR
 | `/gamespec-slice` | Strict | Splits the work into vertical slices; creates sub-issues | Each REQ covered by ≥ 1 task; no orphan tasks |
 | `/gamespec-build <task>` | Free | Implements one task on a branch, opens a PR referencing REQ IDs | PR check: spec still approved, no drift, REQs referenced |
 | `/gamespec-verify` | Strict | Runs automated tests; produces a playtest script for you | Every verification row has a result |
-| `/gamespec-archive` | Strict | Merges deltas into the pinned system issues; closes the change issue | Deltas apply cleanly |
+| `/gamespec-archive` | Strict | Merges deltas into the wiki's system pages; closes the spec issue | Deltas apply cleanly |
 
 ## Brainstorm mode
 
-Brainstorming is meant to be divergent, so **the tool stays out of the way**. Only the metadata block and the idea-card table shape are checked, and only so cards can later be *promoted*.
+Brainstorming is meant to be divergent, so **the tool stays out of the way**. Only the fields and the idea-card table shape are checked, and only so cards can later be *promoted*.
 
-````markdown
-<details><summary>gamespec metadata</summary>
-
-```toml
-gamespec = 1
-kind = "brainstorm"
-topic = "Enemy roster for World 1"
-pillars = ["readable-combat"]
-```
-
-</details>
+```markdown
+<!-- Issue #37 "Brainstorm: World 1 enemies" · Issue type: Discovery · Spec type: brainstorm · Pillars: readable-combat -->
 
 ## Prompt
 What enemies teach the dash without being frustrating?
@@ -119,7 +110,7 @@ sequenceDiagram
     Agent->>You: 2 questions, with suggestions
     You->>Agent: answers
     Agent->>G: gamespec render 42 && gamespec push 42
-    G->>GH: images → gamespec-assets branch, body updated, labels mirrored
+    G->>GH: images → wiki repo, body + fields updated
     GH-->>You: issue #42 on your phone: TL;DR, diagrams, mockups
     You->>GH: 👍 or comments
     Agent->>G: gamespec approve 42 --yes (records who + hash)
@@ -133,7 +124,7 @@ sequenceDiagram
     Agent->>G: gamespec verify 42
     G-->>You: playtest script (3 checks) as an issue comment
     You->>GH: results
-    Agent->>G: gamespec archive 42 (deltas → #12, close #42)
+    Agent->>G: gamespec archive 42 (deltas → wiki, close #42)
 ```
 
 ## The review experience
@@ -162,17 +153,18 @@ Design rules for the review page:
 | Concept | GitHub | Other trackers (future adapters) |
 |---------|--------|----------------------------------|
 | Spec | Issue body (the whole spec); discussion in comments | Linear issue / Jira story |
-| Type | Metadata `type`, mirrored to a `type:*` label + native issue type | Issue type / label |
-| Status | Metadata `status`, mirrored to a `status:*` label + Project field | Workflow state |
+| Type | Native issue type (family) + *Spec type* field | Issue type / label |
+| Tier, status, pillars, approval | Custom issue fields | Custom fields / workflow state |
+| Dependencies | Native "blocked by" | Relations |
 | Tasks | Sub-issues | Sub-issues / subtasks |
 | Epic | Parent issue | Project / epic |
-| Images | `gamespec-assets` orphan branch, linked by commit URL (the API can't upload attachments) | Attachment upload |
+| Images | People: normal attachments. Agents/CI: wiki repo `_assets/` (no attachment API exists) | Attachment upload |
 | Review | Issue comment thread + PR review | Comments |
-| Spec gate | Action on `issues: [opened, edited]` → check comment + `status:` label | Webhook + CLI |
+| Spec gate | Action on issue edits → check comment + *Spec status* field | Webhook + CLI |
 | Code gate | Action `gamespec check --pr` → SARIF annotations on PR | Generic CLI exit code |
-| Living docs | Pinned `kind:system` / `kind:constitution` issues | Docs / wiki pages |
+| Living docs | GitHub wiki: `Constitution`, `System-*` pages | Docs / wiki pages |
 
-**Truth lives in the issue.** Labels and fields are mirrors of the metadata block, written by the tool. If a label is changed by hand, the Action either updates the metadata (status, tier) or reverts the label and comments why (type). Concurrent edits are caught by `push` comparing `updated_at`.
+**Truth lives in GitHub's own data:** the body for content, native fields for metadata. Anyone can change a field from the GitHub UI or app; the Action re-checks and comments if a change breaks a rule (for example, status set to `approved` without approval fields). Concurrent body edits are caught by `push` comparing `updated_at`.
 
 ## Agent instruction surface
 

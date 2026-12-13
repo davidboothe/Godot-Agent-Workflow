@@ -78,7 +78,7 @@ The document uses an inverted pyramid. The human-facing summary and visuals come
 
 ## Non-goals (for now)
 
-- Replacing a full Game Design Document. The pinned system issues grow into one over time.
+- Replacing a full Game Design Document. The living wiki pages grow into one over time.
 - Producing game assets. The spec tracks *which* assets are needed and their status.
 - Locking you to one agent, one IDE or one tracker.
 - Making Node a runtime requirement (see [07 · Tooling](07-tooling-architecture.md)).

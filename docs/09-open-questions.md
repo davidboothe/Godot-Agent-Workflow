@@ -1,6 +1,6 @@
 # 09 · Open Questions & Proposed Build Plan
 
-> **Status:** Round 1 decided · round 2 open · **Read time:** 4 min
+> **Status:** Rounds 1–2 decided · round 3 open (3 questions) · 6 spikes listed · **Read time:** 4 min
 
 ## Decision log (round 1, 2026-12-13)
 
@@ -14,21 +14,41 @@
 | D6 | Language | **Always C#** | Examples, constitution and drift checks are C#-first (`[Export]`, gdUnit4) |
 | D7 | Test framework | **Support both** | gdUnit4 is the default (it tests C# directly); GUT kept for GDScript tool scripts |
 | D8 | Should gamespec call an AI model? | **Undecided: review the SDLC first** | See the [SDLC review page](https://claude.ai/artifact/RXVnfcM7yK8Fmv1YGMGxpW) |
-| D9 | Images | **Attach them to issues** | The API can't upload attachments, so images go on a `gamespec-assets` orphan branch, linked from the issue (see round 2, R2) |
+| D9 | Images | **Attach them to issues** | People attach as usual; agents/CI can't (no API), so their renders go to the wiki repo (see R2) |
 | D10 | Hi-fi mockups | **HTML for v1** | Unchanged |
 
-## Round 2: questions raised by round 1
+## Decision log (round 2)
+
+| # | Question | Decision | What changed |
+|---|----------|----------|--------------|
+| R1 | Where living docs live | **GitHub Wiki** | `Constitution` and `System-*` wiki pages; `archive` pushes to `REPO.wiki.git` |
+| R2 | Images | **You: "you can attach images and videos to issues."** True for people (web and app). Re-checked GitHub's official REST API description: there is **no endpoint to upload issue attachments**; the only upload endpoints are release assets and SARIF. So agents and CI still can't attach | People attach normally; agent renders go to the wiki repo's `_assets/` (follows from R1, keeps them out of the codebase). Confirm in round 3 (Q1) |
+| R3 | Truth for type/status/tier | **Native GitHub fields** | Re-checked the API: personal accounts can define **issue types** and **custom issue fields** (text, number, date, single/multi select). The TOML block is gone from issue bodies |
+| R4 | Which repo | **The game repo** | Unchanged |
+| R5 | Agents approving | **Configurable per project** | `[approval] agents_may_approve = ["S"]` in `gamespec.toml`; rule GS708 |
+| R6 | C# vs Web | **Allow GDScript for web games** | `language` per project; rule GS608 enforces language ↔ platforms; drift checks read both `[Export]` and `@export` |
+| D8 | AI inside gamespec | **Not in v1; leave a hook** | Advisory-only `[hooks]` in `gamespec.toml` (see [07](07-tooling-architecture.md#extension-hook-d8-no-ai-in-v1)) |
+
+## Round 3: open questions
 
 | # | Question | Options | Recommendation |
 |---|----------|---------|----------------|
-| R1 | Where do living system docs and the constitution live? | Pinned issues · GitHub Wiki · Discussions | **Pinned issues.** Same tooling, Mermaid renders, comments work. The wiki has no API beyond git |
-| R2 | Images, given the API can't attach files | `gamespec-assets` orphan branch in the game repo · separate assets repo · manual drag-and-drop only | **Orphan branch.** Never merges into code; links pinned to commits; agents can do it unattended |
-| R3 | What's the truth for type, status and tier? | TOML block, mirrored to labels · native GitHub fields (labels, issue type, Projects), TOML only for extras | **TOML block, mirrored.** One parseable place; the Action keeps labels in step |
-| R4 | Which repo's issues hold the specs? | The game repo · a separate design repo per game | **The game repo.** PRs close spec tasks with `Closes #44` |
-| R5 | Can agents approve (D5 allows anyone with the flag)? | Yes · only S-tier · humans only, by convention | **Only S-tier** (bugs, chores). M/L needs a human, since approval is your main control point |
-| R6 | C# can't export to Web in Godot 4 (as far as I know; verify for your target version). Accept that? | Accept: no web builds · keep a GDScript exception for web games | **Accept** unless a web build matters. Drop `web` from the default platform list |
+| Q1 | Where do **agent-made** images go? (Yours are normal attachments.) | Wiki repo `_assets/` · a "gamespec-assets" release (release assets *do* have an upload API) · agents make no images, only Mermaid/text visuals | **Wiki repo.** Lives with the living docs, outside the codebase, plain git |
+| Q2 | Native **issue type** = ? | The 10 families · just Feature/Bug/Task · none (fields only) | **The 10 families.** Readable colored chips; the 70 fine types go in the *Spec type* field |
+| Q3 | Wikis have no pull requests. How does `archive` change wiki pages? | Push directly and link the wiki commit in the closing comment · post the proposed wiki diff on the issue and wait for 👍 first | **Post the diff, wait for 👍** for MODIFIED/REMOVED rules; direct push for pure ADDED |
 
-## Decisions needed before building (original list, kept for reference)
+## Spikes before building (verify, don't assume)
+
+| # | Check | Why it matters |
+|---|-------|----------------|
+| S1 | Wiki-hosted images render inside issues of a **private** repo | Game repos may be private; it works for public ones |
+| S2 | Mermaid renders on wiki pages | System pages rely on diagrams |
+| S3 | Max options in a single-select issue field (Spec type needs 70) | Fallback: one Spec type field per family, or a label |
+| S4 | A fresh wiki needs its first page created in the web UI before `git push` works | `gamespec init` may need one manual step |
+| S5 | Issue fields/types are available on personal accounts for your repo and plan (they're in the API description; may be in preview) | R3 depends on it |
+| S6 | Godot 4 C# Web export status for your Godot version | R6 assumes it's unsupported |
+
+## Round 1 questions (original list, kept for reference)
 
 | # | Question | Options | My recommendation |
 |---|----------|---------|-------------------|

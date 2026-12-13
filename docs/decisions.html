@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gamespec decisions</title>
-<meta name="claude:search" content="A phone-friendly decision sheet for a game-spec tool for Godot projects, now on its second round of questions. It summarises the decisions already made, walks through the development lifecycle step by step, and lets you tap an option on each open question, add notes and copy all answers as text. It looks like a ruled planning form with brick-red highlights.">
+<meta name="claude:search" content="A phone-friendly decision sheet for a game-spec tool for Godot projects, now on its third round of questions. It summarises the decisions already made, lists facts still to verify, and lets you tap an option on each open question, add notes and copy all answers as text. It looks like a ruled planning form with brick-red highlights.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -44,7 +44,7 @@ button.cta{flex-basis:140px}
 h3{font-size:24px;line-height:1.1;margin:28px 0 6px}
 .sd{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
 .sd li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px}
-.sd .k{grid-row:span 3;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+.sd .k{grid-row:span 2;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
 .sd b{font-size:17px}.sd small{color:var(--mute);font-size:14px}
 .sd .ai{font-size:14px;border-left:3px solid var(--acc);padding-left:8px}
 .who{display:inline-block;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:2px 4px 0 0}
@@ -55,9 +55,9 @@ pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);bo
 <body>
 <header class="band">
   <div class="wrap">
-    <h1>gamespec decisions, round 2</h1>
-    <p class="lede">Round 1 is recorded below. Your answers raised six follow-up questions, plus D8, which you wanted to decide after seeing the lifecycle. The lifecycle walkthrough comes just before D8.</p>
-    <div class="prog"><div class="bar"><i id="fill"></i></div><p><span id="count">0 of 7 decided</span><span>Choices are saved on this device</span></p></div>
+    <h1>gamespec decisions, round 3</h1>
+    <p class="lede">Rounds 1 and 2 are recorded below. Three questions are left, plus six things I'll verify in quick tests before building.</p>
+    <div class="prog"><div class="bar"><i id="fill"></i></div><p><span id="count">0 of 3 decided</span><span>Choices are saved on this device</span></p></div>
   </div>
 </header>
 <main class="band" style="padding-top:0"><div class="wrap">
@@ -65,8 +65,8 @@ pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);bo
  <table class="stack"><thead><tr><th>#</th><th>Decision</th></tr></thead><tbody id="done"></tbody></table>
  <h3>Follow-up questions</h3>
  <div id="list"></div>
- <h3>The lifecycle, step by step</h3>
- <p class="why">Who acts at each step, and where gamespec could call an AI model itself if we said yes to D8. Today the agent (Claude, Cursor and so on) does all the thinking and gamespec only checks rules.</p>
+ <h3>Things I'll verify before building</h3>
+ <p class="why">No decision needed. These are facts I can't confirm from the API docs alone.</p>
  <ol class="sd" id="sdlc"></ol>
  <div id="list2"></div>
  <pre id="out"></pre>
@@ -78,55 +78,37 @@ pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);bo
 </div></footer>
 <script>
 {
-const DONE=[['D1','Tool name: gamespec'],['D2','Metadata: TOML, in a collapsed block at the top of each issue'],['D3 + D4','Specs live in GitHub issues, not the codebase. The issue number is the spec ID'],['D5','Anyone can approve, with a flag (see R5)'],['D6','Always C#'],['D7','Support both GUT and gdUnit4; gdUnit4 by default since it tests C#'],['D9','Images attached to issues (see R2: the API can\'t upload attachments)'],['D10','HTML mockups for v1']];
+const DONE=[['D1','Tool name: gamespec'],['D2','TOML for config, tuning blocks and local scratch headers'],['D3 + D4 + R4',"Specs live in the game repo's GitHub issues; the issue number is the ID"],['D5 + R5','Anyone can approve with --yes; whether agents can is set per project and tier'],['D6 + R6','C# by default; GDScript allowed for web games'],['D7','GUT and gdUnit4 both supported'],['D8','No AI calls in v1; an advisory hook for later'],['D9','You attach images to issues as usual'],['D10','HTML mockups for v1'],['R1','Living docs (Constitution, System pages) in the GitHub wiki'],['R3','Native GitHub fields hold type, tier, status, pillars and approval; no metadata block in the body']];
 const D=[
- {id:'R1',q:'Where do living system docs and the constitution live?',why:'Specs are issues now, so the "current truth" docs that changes merge into need a home too.',o:[
-  ['Pinned issues','One pinned issue per system plus a constitution issue. Same tooling as specs, diagrams render, comments work.',1],
-  ['GitHub Wiki','Nice pages, but its only API is git, and it has no comments.'],
-  ['GitHub Discussions','Threaded, but a weaker fit for structured docs.']]},
- {id:'R2',q:'How do images get "attached" if the API can\'t upload files?',why:'GitHub only allows attachments through drag-and-drop in the web UI, so agents and CI can\'t do it.',o:[
-  ['Orphan assets branch','A gamespec-assets branch in the game repo that never merges into code. Issue links are pinned to commits. Fully automatic.',1],
-  ['Separate assets repo','Keeps the game repo completely clean, but there\'s a second repo to manage.'],
-  ['Manual drag-and-drop only','You attach images yourself; agents can\'t add visuals.']]},
- {id:'R3',q:'Where do type, status and tier really live?',why:'They exist in the TOML block, and GitHub also has labels, issue types and Project fields.',o:[
-  ['TOML block, mirrored to labels','One parseable source; a GitHub Action keeps labels in step so boards and filters work.',1],
-  ['GitHub fields are the truth','Editable straight from the GitHub app; TOML keeps only extras like pillars and approval.']]},
- {id:'R4',q:'Which repo\'s issues hold the specs?',why:'Affects linking between PRs and spec tasks.',o:[
-  ['The game repo','PRs close tasks with "Closes #44", and everything is in one place.',1],
-  ['A separate design repo per game','Separates design from code; cross-repo links are clunkier.']]},
- {id:'R5',q:'Can agents approve specs?',why:'D5 allows anyone with the flag, which technically includes agents. Approval is your main control point.',o:[
-  ['Only small (S-tier) specs','Agents can approve bugs and chores; M and L specs need a human.',1],
-  ['Yes, any spec','Fastest, but you lose the review gate.'],
-  ['Humans only','Enforced by checking that the approver is a human GitHub account.']]},
- {id:'R6',q:'Godot 4 C# projects can\'t export to Web. Is that OK?',why:'Follows from D6 (always C#). As far as I know this is still true; worth checking for your Godot version.',o:[
-  ['Accept: no web builds','Desktop, Steam Deck, mobile and consoles only.',1],
-  ['Allow GDScript for web games','An exception per project, decided in its setup spec.']]}
+ {id:'Q1',q:'Where do images made by agents go?',why:"You were right that people can attach images and videos. But I re-checked GitHub's official API description: there is no endpoint to upload issue attachments (the only upload endpoints are release assets and SARIF). So agents and CI can't attach; their renders need a home.",o:[
+  ['The wiki repo','Under _assets/issue-42/. Lives with the living docs, outside the codebase, plain git.',1],
+  ['A release named gamespec-assets','Release assets do have an upload API. A bit odd, but fully supported.'],
+  ['Nowhere','Agents only use Mermaid and text visuals; you attach any images.']]},
+ {id:'Q2',q:'What should the native issue type be?',why:'Issue types show as colored chips across GitHub. The 70 fine-grained types go in the Spec type field either way.',o:[
+  ['The 10 families','Foundation, Discovery, Gameplay, Content, Interface, Presentation, Systems, Release, Quality, Meta.',1],
+  ['Feature / Bug / Task',"GitHub's defaults; less informative."],
+  ['None','Fields only.']]},
+ {id:'Q3',q:'Wikis have no pull requests. How should archive update wiki pages?',why:"Archiving merges a closed spec's rule changes into the System wiki pages.",o:[
+  ['Ask first when rules change','Post the proposed wiki diff on the issue and wait for a thumbs-up when rules are modified or removed. Pure additions push directly.',1],
+  ['Always push directly','Link the wiki commit in the closing comment; fix mistakes afterwards.'],
+  ['Always ask first','Every wiki change waits for a thumbs-up.']]}
 ];
-const D2=[
- {id:'D8',q:'Should gamespec ever call an AI model itself?',why:'Now that you\'ve seen the lifecycle above.',o:[
-  ['Not in v1; leave a hook','Build it fully deterministic first. Add an optional, off-by-default extension point once we see where agents fall short.',1],
-  ['Never','The agent always brings the intelligence; the tool only enforces rules.'],
-  ['Optional suggest command','gamespec suggest, using your own API key. Off by default.'],
-  ['CI review bot','A GitHub Action reviews every spec edit with a model and comments.']]}
-];
+const D2=[];
 const SD=[
- ['Brainstorm','You + agent','Idea cards in a brainstorm issue','Generate or critique idea cards'],
- ['Spec','Agent','A spec issue from the type template, [?] markers','Draft sections from a promoted card'],
- ['Check','gamespec + GitHub Action','Errors and fixes; status label updated','Explain errors in plain words (the agent already does this)'],
- ['Clarify','Agent asks, you answer','No open [?] markers left','Suggest answers to [?] questions'],
- ['Review + approve','You, on GitHub','Comments, then approve --yes','Write a reviewer summary of the changes since the last approval'],
- ['Slice','gamespec','Task sub-issues linked to REQ IDs','Propose how to slice (today: the agent writes the Tasks table)'],
- ['Build','Agent','PRs that close tasks','None: the coding agent does this'],
- ['Verify','gamespec + you','Tests run, drift checked, playtest script posted','Turn playtest notes into new bug or balance issues'],
- ['Archive','gamespec','Deltas merged into system issues; issue closed','Summarise what changed for the changelog']
+ ['Private repo images','Wiki-hosted images render inside issues of a private repo','Game repos may be private'],
+ ['Mermaid on wiki pages','Diagrams render on wiki pages','System pages rely on diagrams'],
+ ['Field option limit','A single-select field can hold 70 options','Spec type needs 70'],
+ ['Fresh wiki setup','A new wiki may need its first page made in the web UI','gamespec init may need one manual step'],
+ ['Fields on personal accounts','Issue fields and types work for your repo and plan','R3 depends on it'],
+ ['C# Web export','Status for your Godot version','R6 assumes it is unsupported']
 ];
-const KEY='gamespec-decisions-r2';const ALL=D.concat(D2);
+const KEY='gamespec-decisions-r3';const ALL=D.concat(D2);
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const list=document.getElementById('list'),list2=document.getElementById('list2');
 document.getElementById('done').innerHTML=DONE.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
-document.getElementById('sdlc').innerHTML=SD.map((r,i)=>`<li><span class="k">${i+1}</span><b>${esc(r[0])}</b><small>${esc(r[2])}</small><div><span class="who">${esc(r[1])}</span></div><div class="ai" style="grid-column:2">AI inside gamespec could: ${esc(r[3])}</div></li>`).join('');
+document.getElementById('sdlc').innerHTML=SD.map((r,i)=>`<li><span class="k">${i+1}</span><b>${esc(r[0])}</b><small>${esc(r[1])}</small><small style="grid-column:2">Why it matters: ${esc(r[2])}</small></li>`).join('');
 function card(d,i){const s=S[d.id]||{};return `<article id="c-${d.id}" class="${s.pick!=null?'done':''}">
   <div class="num">${d.id}</div><h2>${esc(d.q)}</h2><p class="why">${esc(d.why)}</p>
   <div class="opts">${d.o.map((o,j)=>`<button class="o" type="button" data-d="${i}" data-j="${j}" aria-pressed="${s.pick===j}"><b>${esc(o[0])}${o[2]?'<em>recommended</em>':''}</b>${o[1]?`<span>${esc(o[1])}</span>`:''}</button>`).join('')}</div>
@@ -149,7 +131,7 @@ list.addEventListener('input',onIn);list2.addEventListener('input',onIn);
 document.getElementById('rec').addEventListener('click',()=>{
  ALL.forEach(d=>{const s=S[d.id]=S[d.id]||{};if(s.pick==null)s.pick=d.o.findIndex(o=>o[2]);});save();render();
  document.getElementById('msg').textContent='Filled the recommended option into every card you hadn\'t touched.';});
-function text(){return 'My gamespec decisions (round 2):\n'+ALL.map(d=>{const s=S[d.id]||{};
+function text(){return 'My gamespec decisions (round 3):\n'+ALL.map(d=>{const s=S[d.id]||{};
  const p=s.pick!=null?d.o[s.pick][0]:'(no pick)';return `${d.id} ${d.q} → ${p}${s.note?' — note: '+s.note:''}`}).join('\n');}
 document.getElementById('copy').addEventListener('click',async()=>{
  const t=text(),out=document.getElementById('out'),m=document.getElementById('msg');

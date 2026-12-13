@@ -1,13 +1,4 @@
-<!-- Example body of GitHub issue #1 · title: "Constitution" · labels: kind:constitution, pinned -->
-<details><summary>gamespec metadata</summary>
-
-```toml
-gamespec = 1
-kind = "constitution"
-```
-
-</details>
-
+<!-- Example GitHub wiki page: Constitution (living doc, decision R1) -->
 
 ## Pillars
 

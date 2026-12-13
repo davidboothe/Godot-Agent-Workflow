@@ -15,18 +15,19 @@ Specs live in GitHub issues, so most commands take an issue number and need netw
 
 | Command | Does | Needs browser? | Needs network? |
 |---------|------|:--:|:--:|
-| `gamespec init [--agents]` | Writes `gamespec.toml`, agent files, issue forms and Actions into the game repo; creates the labels, the pinned constitution issue and the `gamespec-assets` branch | | ✅ |
+| `gamespec init [--agents]` | Writes `gamespec.toml`, agent files, issue forms and Actions into the game repo; creates the issue types, custom fields and wiki pages (Constitution, Home) | | ✅ |
+| `gamespec sync-fields` | Re-syncs field options (Pillars, Systems) from the wiki | | ✅ |
 | `gamespec new --type T` | Creates a spec issue from the type template | | ✅ |
 | `gamespec promote <n> <card>` | Brainstorm card in issue `<n>` → new spec issue | | ✅ |
 | `gamespec pull <n>` / `push <n>` | Round-trips an issue body through `.gamespec/work/<n>.md` (git-ignored); `push` refuses if the issue changed meanwhile | | ✅ |
 | `gamespec check [<n>…\|file] [--format text\|json\|sarif] [--pr]` | Runs the rules against issues, scratch files or a PR | | for issues |
 | `gamespec fix <n>` | Applies safe autofixes | | ✅ |
-| `gamespec render <n>` | `gamespec-*` → SVG/PNG; Mermaid validation; HTML mockups → PNG; commits to `gamespec-assets` and relinks | Mermaid & HTML only | ✅ |
+| `gamespec render <n>` | `gamespec-*` → SVG/PNG; Mermaid validation; HTML mockups → PNG; pushes to the wiki repo's `_assets/` and relinks | Mermaid & HTML only | ✅ |
 | `gamespec review <n>` | Builds the single-file review HTML (optional, for deep reviews) | for renders | ✅ |
 | `gamespec approve <n> --yes` | Approval gate (anyone, with the flag, per D5); records who + content hash | | ✅ |
 | `gamespec slice <n>` | Tasks table → sub-issues | | ✅ |
 | `gamespec verify <n>` | Runs Godot tests (if configured), drift checks, posts the playtest script as a comment | Godot binary optional | ✅ |
-| `gamespec archive <n>` | Applies deltas to the pinned system issues; closes the change issue | | ✅ |
+| `gamespec archive <n>` | Applies deltas to the wiki's system pages (git push to `REPO.wiki.git`); closes the spec issue | | ✅ |
 | `gamespec status` | Board-like summary of all spec issues | | ✅ |
 | `gamespec schema` | Prints JSON Schemas (metadata, tuning, config) | | |
 | `gamespec mcp` | MCP server on stdio exposing the commands as typed tools | | |
@@ -67,7 +68,8 @@ flowchart TB
 |------|--------|-----|--------------|
 | CLI | `clap` (derive) | Standard; generates shell completions and man pages | — |
 | Markdown AST with positions | `comrak` (GFM) | Source positions for diagnostics and autofix; GFM tables | `markdown-rs` (mdast), `pulldown-cmark` (faster, flatter) |
-| Metadata block | `toml` (decided: D2) | First-class in Rust, strict, no YAML 1.1 surprises | — |
+| Config, tuning blocks, scratch headers | `toml` (decided: D2) | First-class in Rust, strict, no YAML 1.1 surprises | — |
+| Wiki | `git` CLI or `gix` against `REPO.wiki.git` | The wiki's only API is git | — |
 | Config | `toml` | Rust-native, strict | — |
 | Schemas | `schemars` | Same types produce the JSON Schema for non-Rust agents | — |
 | Diagnostics | `miette` | Pretty spans in a terminal; JSON/SARIF serialization is our own | `ariadne`, `codespan-reporting` |
@@ -81,7 +83,7 @@ flowchart TB
 | `.tscn` / `project.godot` | Hand-written parser | The format is small and INI-like with Godot variants | — |
 | Godot class DB | Generated from `extension_api.json` per version, embedded | Validates node classes offline | Query a Godot binary at runtime |
 | Hashing | `blake3` | Fast content hashes for approval and render freshness | `sha2` |
-| GitHub | `octocrab` | Typed REST; sub-issues via raw REST | `reqwest` directly |
+| GitHub | `octocrab` + raw REST | Issues, issue types, issue fields, sub-issues, dependencies are all REST | `reqwest` directly |
 | MCP | `rmcp` (official Rust SDK) | Typed tools, stdio transport | — |
 | Templates | `minijinja` | Spec templates, review page, agent files | `askama` (compile-time) |
 | Tests | `insta` snapshots + fixture repos | Golden files for diagnostics, SVGs, issue bodies | — |
@@ -115,7 +117,7 @@ flowchart LR
 Mockups are plain HTML with a tiny contract, so screenshots are deterministic:
 
 ```html
-<!-- gamespec-assets branch: issue-42/hud-mockup.html -->
+<!-- wiki repo: _assets/issue-42/hud-mockup.html -->
 <!doctype html>
 <meta name="gamespec:viewport" content="1920x1080">
 <meta name="gamespec:states" content="ready,cooling">   <!-- one PNG per state -->
@@ -124,7 +126,7 @@ Mockups are plain HTML with a tiny contract, so screenshots are deterministic:
 ```
 
 - One PNG per declared state (`hud-mockup.ready.png`, `hud-mockup.cooling.png`). The state is applied via `data-state`.
-- A shared `ui/theme.css` on the `gamespec-assets` branch keeps mockups consistent with the game's palette and fonts, and can later be generated from a Godot `Theme` resource.
+- A shared `_assets/ui/theme.css` in the wiki repo keeps mockups consistent with the game's palette and fonts, and can later be generated from a Godot `Theme` resource.
 - No network access is allowed during the screenshot (blocked via CDP), so renders are reproducible.
 
 ## Godot integration points
@@ -143,6 +145,21 @@ flowchart LR
 
 **Future (not v1):** a small Godot editor plugin, `addons/gamespec/`, that shows the linked spec for the selected scene and live tuning sliders bound to the `gamespec-tuning` ranges. The binary stays the source of rules; the plugin only shells out to `gamespec --format json`.
 
+## Extension hook (D8: no AI in v1)
+
+gamespec never calls a model itself in v1. To leave room for later, `gamespec.toml` can name **external commands** for lifecycle events:
+
+```mermaid
+flowchart LR
+    E["check · approve · verify · archive"] -->|"JSON on stdin:<br/>issue, diagnostics, diff"| H["your command<br/>(could call any model)"]
+    H -->|"JSON: advisory notes"| C["posted as a comment<br/>marked 'advisory'"]
+    E -->|"pass/fail decided before the hook runs"| R["result unchanged"]
+```
+
+- Hooks are **advisory only**: they can add a comment, never change a check result, a field or the body.
+- Off by default; no built-in model clients, no API keys in gamespec.
+- If agents keep falling short at one lifecycle step, that step is where a hook goes first.
+
 ## Determinism guarantees
 
 | Guarantee | How |
@@ -150,7 +167,7 @@ flowchart LR
 | Same input → byte-identical output | Sorted maps, fixed float formatting, no timestamps in renders |
 | Renders are reproducible | Pinned mermaid.js inside the binary, fixed fonts embedded, network blocked |
 | Freshness is checkable | Each rendered asset has a `.gamespec.json` sidecar with the source hash and gamespec version |
-| Format evolution is safe | `gamespec = 1` in the metadata block; `gamespec migrate` upgrades spec issues between format versions |
+| Format evolution is safe | *Spec format* field; `gamespec migrate` upgrades spec issues between format versions |
 
 ## Performance targets
 

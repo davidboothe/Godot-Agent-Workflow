@@ -5,8 +5,8 @@
 ## TL;DR
 
 - **70 issue types** in **10 families**. Each family shares a template; each type adds its own required visuals and tables.
-- The type goes in the spec's metadata block (`type = "enemy"`) and on the tracker as a label (`type:enemy`). On GitHub it also maps to a native issue type (Feature, Bug or Task) where the org has them.
-- Labels that cut across types (area, platform, priority, agent) are kept separate from the type.
+- On GitHub, the **family** is the native issue type (10 types: Foundation … Meta) and the **fine type** is the custom field *Spec type* (`enemy`). Both are native data, not labels (R3).
+- Tier and status are custom fields too. Labels are kept only for things that cut across types (area, platform, agent, needs).
 - Not every type needs a full spec: **S-tier** types (chore, small bug, typo) get a 4-section mini-spec.
 
 ## Families at a glance
@@ -273,16 +273,17 @@ Columns: **Tier** = default tier · **GH** = native GitHub issue type it maps to
 
 Section 15 (Changelog) appears automatically once a spec is approved.
 
-## Labels that cut across types
+## Fields and labels
 
-| Prefix | Values (examples) | Purpose |
+| Field or label | Values (examples) | Purpose |
 |--------|-------------------|---------|
-| `type:` | one per issue (above) | Template selection |
-| `tier:` | `S`, `M`, `L` | Ceremony level |
-| `status:` | `draft`, `clarifying`, `ready`, `approved`, `in-progress`, `verifying`, `done` | Mirrors the metadata block (written by the tool) |
+| *Issue type* (native) | one of the 10 families | Grouping, colored chip |
+| *Spec type* (field) | one of the 70 types (above) | Template selection |
+| *Tier* (field) | `S`, `M`, `L` | Ceremony level |
+| *Spec status* (field) | `draft`, `clarifying`, `ready`, `approved`, `in-progress`, `verifying`, `done`, `archived`, `rejected` | Lifecycle; the Action keeps it honest |
+| *Priority* (field) | `p0`–`p3` | Ordering |
 | `area:` | `player`, `combat`, `world-1`, `ui`, `audio`… | Ownership / filtering; from `gamespec.toml` |
 | `platform:` | `desktop`, `web`, `mobile`, `deck`, `console` | Platform-specific work |
-| `priority:` | `p0`–`p3` | Ordering |
 | `agent:` | `claude`, `cursor`, `codex`, `human` | Who is executing (and to compare later) |
 | `needs:` | `human-review`, `playtest`, `art`, `audio` | Blocking human input |
 | `milestone` | GitHub milestone (`vertical-slice`, `demo`) | Release grouping |

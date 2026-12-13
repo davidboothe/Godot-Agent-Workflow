@@ -1,57 +1,63 @@
 # 03 · The Spec Format ("GameSpec")
 
-> **Status:** Exploration draft, updated for decisions D1–D10 · **Read time:** 10 min · **Next:** [04 · Issue types](04-issue-types.md)
+> **Status:** Exploration draft, updated for decision rounds 1–2 · **Read time:** 10 min · **Next:** [04 · Issue types](04-issue-types.md)
 > **Worked example:** [`examples/issues/42-player-dash.md`](../examples/issues/42-player-dash.md)
 
 ## TL;DR
 
-- **The GitHub issue *is* the spec.** The issue body holds the whole spec, and nothing spec-related lives in the game's codebase except a small `gamespec.toml` config.
-- **The issue number is the ID** (`#42`). A collapsed **TOML metadata block** sits at the top of the body; fixed sections follow for humans.
+- **The GitHub issue *is* the spec.** The issue body holds the whole spec. The game's codebase holds only a small `gamespec.toml` config.
+- **Metadata lives in native GitHub fields:** issue type, custom issue fields (Spec type, Tier, Spec status, Pillars…), sub-issues and "blocked by" dependencies. The issue body stays pure content.
+- **Living docs live in the GitHub wiki:** a Constitution page and one `System-*` page per game system. Closing a spec merges its deltas there.
 - **A fixed section order** (15 slots). The issue type and tier decide which slots are required, optional, or omitted.
 - **Inline markers** the tool understands: `REQ-…` IDs, `{tuning_param}` refs, `[?]` open questions, `#42` issue links.
-- **Typed blocks** for game visuals: `gamespec-tuning`, `gamespec-map`, `gamespec-frames`, `gamespec-scene`, `gamespec-wire`, `gamespec-shapes`.
-- **Images live on a `gamespec-assets` branch**, which never merges into the code, and are linked from the issue (see [why not attachments](#images)).
-- **Living docs are pinned issues:** a *constitution* issue and one *system* issue per game system. Closed change issues merge their deltas into them.
+- **Typed blocks** for game visuals: `gamespec-tuning` (TOML), `gamespec-map`, `gamespec-frames`, `gamespec-scene`, `gamespec-wire`, `gamespec-shapes`.
+- **Images:** people attach them to issues as usual. Agents and CI can't (there's no API for it), so gamespec pushes its renders to the wiki repo and links them. See [Images](#images).
 
 ## Where everything lives
 
 ```mermaid
 flowchart LR
     subgraph Issues["GitHub Issues: all specs"]
-        CON["📌 #1 Constitution<br/>kind:constitution"]
-        SYS["📌 #12 System: Movement<br/>kind:system"]
-        BR["#37 Brainstorm<br/>kind:brainstorm"]
-        CH["#42 Player dash<br/>type:mechanic"]
+        BR["#37 Brainstorm<br/>type: Discovery"]
+        CH["#42 Player dash<br/>type: Gameplay · Spec type: mechanic"]
         T["#43–#48 Tasks<br/>(sub-issues of #42)"]
     end
-    subgraph Branch["gamespec-assets branch (orphan)"]
-        IMG["issue-42/hud-mockup.ready.png<br/>issue-42/states.svg"]
+    subgraph Wiki["GitHub Wiki (separate git repo)"]
+        CON["Constitution"]
+        SYS["System-Movement"]
+        IMG["_assets/issue-42/*.png"]
     end
-    subgraph Code["main branch: the game"]
+    subgraph Code["Game repo: code only"]
         CFG["gamespec.toml"]
         SRC["Player.cs, scenes, tests"]
     end
     BR -->|"gamespec promote"| CH
     CH -->|"gamespec slice"| T
-    T -->|"PRs"| SRC
-    CH -->|"gamespec archive (on close)<br/>deltas merged"| SYS
+    T -->|"PRs: Closes #44"| SRC
+    CH -->|"gamespec archive<br/>deltas merged"| SYS
     CON -.->|"checked against"| CH
-    IMG -.->|"linked by commit URL"| CH
+    IMG -.->|"linked"| CH
     SRC -.->|"drift checks"| CH
 ```
 
-| Thing | Lives in | Why |
-|-------|----------|-----|
-| Spec (change) | Issue body | Your decision: specs belong in GitHub, not the codebase |
-| Spec ID | Issue number | No second numbering scheme |
-| Type, tier, status | Metadata block, mirrored to labels | The block is the truth; labels make filtering and boards work |
-| Tasks | Sub-issues | Native GitHub hierarchy, assignable to agents |
-| Dependencies | Metadata `depends_on`, mirrored to GitHub "blocked by" | Visible in the GitHub UI |
-| Constitution | One pinned issue (`kind:constitution`) | Reviewable and commentable like any spec |
-| Living system docs | One pinned issue per system (`kind:system`) | Same tooling as specs; Mermaid renders |
-| Images | `gamespec-assets` orphan branch | Stays out of the codebase; stable URLs (see below) |
-| Tool config | `gamespec.toml` in the game repo | The CLI and CI need it next to the code it cross-checks |
-| History and change control | Issue edit history + approval hash in the metadata | GitHub already records every body edit |
+| Thing | Lives in | Notes |
+|-------|----------|-------|
+| Spec content | Issue body | D3/D4 |
+| Spec ID | Issue number | `#42` |
+| Family | Native **issue type** (10: Foundation … Meta) | Shows as a colored chip everywhere in GitHub |
+| Fine-grained type | Custom field **Spec type** (single select, 70 options) | See R7 in [09](09-open-questions.md) for option limits |
+| Tier, status | Custom fields **Tier**, **Spec status** (single select) | Editable from the GitHub UI; the Action re-checks on change |
+| Pillars, systems | Custom fields **Pillars**, **Systems** (multi select) | Options synced from the wiki by `gamespec init`/`sync-fields` |
+| Approval | Custom fields **Approved by** (text), **Approved at** (date), **Spec hash** (text) | Written by `gamespec approve`, never by hand |
+| Format version | Custom field **Spec format** (number) | For `gamespec migrate` |
+| Tasks | Sub-issues | Native hierarchy, assignable to agents |
+| Dependencies | Native "blocked by" | REST: `issues/{n}/dependencies/blocked_by` |
+| Constitution | Wiki page `Constitution` | R1 |
+| Living system docs | Wiki pages `System-<Name>` | R1 |
+| Rendered images | Wiki repo `_assets/issue-<n>/` | See below |
+| Tool config | `gamespec.toml` in the game repo | The CLI and CI need it next to the code they cross-check |
+
+> **Verified against GitHub's REST API description (Dec 2026):** personal accounts *and* orgs can define issue types (`/user/issue-types`) and custom issue fields (`/user/issue-fields`: text, number, date, single select, multi select). Issues expose `type`, `issue_field_values`, sub-issues and dependencies. Setting field values needs push access. For a public repo, fields should use `visibility = "all"`.
 
 ### Size limit
 
@@ -59,46 +65,36 @@ A GitHub issue body holds at most **65,536 characters**. The full dash example i
 
 ### Images
 
-**Why not GitHub attachments?** GitHub's REST API has no endpoint for uploading issue attachments; drag-and-drop only works in the web UI. An agent or CI job can't attach images reliably. *(I'm confident about this, but it's worth a 10-minute spike to confirm before building.)*
+| Who | How | Works today? |
+|-----|-----|:---:|
+| **You** (web or mobile app) | Drag, paste or pick an image/video into the issue as usual; GitHub hosts it as a `user-attachments` link | ✅ |
+| **Agents and CI** | No API exists for issue attachments. The REST API's only upload endpoints are release assets and SARIF. So `gamespec render 42` pushes PNG/SVG to the wiki repo under `_assets/issue-42/` and links them from the issue | ✅ (via the wiki) |
 
-**What happens instead:**
+- Both kinds of link pass the checker.
+- HTML mockup **sources** live next to the renders (`_assets/issue-42/hud-mockup.html`), so they can be edited and re-rendered.
+- **To verify in a spike:** that wiki-hosted images render inside issues for *private* game repos (they do for public ones), and that Mermaid renders on wiki pages.
 
-1. `gamespec render 42` produces PNG/SVG files.
-2. It commits them to the orphan branch `gamespec-assets` under `issue-42/`, so they're never part of the game code, never merged, and never in `main`'s history.
-3. It writes links pinned to that commit's SHA into the issue body: `https://github.com/OWNER/REPO/blob/<sha>/issue-42/hud.ready.png?raw=true`.
-4. Old renders stay reachable through their SHAs, so editing a spec never breaks old comments.
-5. HTML mockup **sources** live there too (`issue-42/hud-mockup.html`), so a mockup can be edited and re-rendered later.
+## No metadata block in the body
 
-You can still drag screenshots into an issue by hand (bug reports from a phone, for example). The checker accepts `user-attachments` links; it just can't create them.
-
-## Metadata block
-
-Collapsed at the very top of the issue body, so on GitHub it shows as one line, **▸ gamespec metadata**:
+Because native fields hold the metadata (R3), the issue body is **pure content**: TL;DR first, nothing machine-only on top. When an agent pulls a spec, gamespec puts the fields into the scratch file as a TOML header (D2), and `push` writes them back to the fields:
 
 ````markdown
-<details><summary>gamespec metadata</summary>
++++
+# .gamespec/work/42.md: local scratch only; on GitHub these are native fields
+issue = 42
+title = "Player dash"
+issue_type = "Gameplay"
+spec_type = "mechanic"
+tier = "M"
+status = "ready"
+pillars = ["fast-movement", "readable-combat"]
+systems = ["movement", "player", "hud"]
+blocked_by = [40]
++++
 
-```toml
-gamespec = 1                          # format version (required)
-type = "mechanic"                     # one of the issue types (required)
-tier = "M"                            # S | M | L (required)
-status = "draft"                      # see lifecycle below (required)
-pillars = ["fast-movement"]           # keys from the constitution issue
-systems = ["movement", "player"]      # system issues this change touches
-depends_on = ["#40"]
-
-[approval]                            # written by `gamespec approve`, never by hand
-by = ""
-at = ""
-hash = ""                             # content hash; later edits are flagged as drift
-```
-
-</details>
+## TL;DR
+…
 ````
-
-- The title is the issue title (≤ 60 characters, rule GS111).
-- **TOML** (your D2 pick). GitHub doesn't render `+++` frontmatter in issues, so it goes in a fenced `toml` block inside `<details>`. That keeps it collapsed for you and trivially parseable for the tool.
-- The tool publishes a JSON Schema for the metadata, so agents in any language can validate it without the CLI.
 
 ## Working on a spec locally
 
@@ -158,7 +154,7 @@ Every spec uses the **same headings in the same order**. Tiers and types switch 
 | **Touches** | #12 movement · player · hud |
 | **Review focus** | ① state diagram ② tuning ranges ③ HUD mockup |
 
-![hero](https://github.com/OWNER/REPO/blob/<sha>/issue-42/dash-states.svg?raw=true)
+![hero](https://github.com/OWNER/REPO/wiki/_assets/issue-42/dash-states.svg)
 ```
 
 **Review focus** tells the reviewer which two or three visuals matter most for this spec.
@@ -171,7 +167,7 @@ Every spec uses the **same headings in the same order**. Tiers and types switch 
 | Tuning ref | `{dash_distance}` | A number defined in the tuning block | must exist in `gamespec-tuning` |
 | Open question | `[?] Can you dash mid-air twice?` | Blocks `ready` | none left at `ready` or later |
 | Issue link | `#40` | Cross-spec reference (native GitHub link) | must resolve to an open or archived spec |
-| Delta tag | `` `ADDED` `` `` `MODIFIED` `` `` `REMOVED` `` | How this rule changes the living doc | required on every REQ in a change issue |
+| Delta tag | `` `ADDED` `` `` `MODIFIED` `` `` `REMOVED` `` | How this rule changes the living wiki page | required on every REQ in a change issue |
 | Asset ref | `@asset:sfx_dash_whoosh` | Links to the asset table | must exist in the table |
 
 ## Requirements: EARS + scenarios
@@ -209,10 +205,10 @@ All typed blocks are **readable as plain text on GitHub** and render to SVG with
 
 ````markdown
 ```gamespec-tuning
-dash_distance:  { default: 96,  unit: px, min: 48,  max: 160, export: Player.dash_distance }
-dash_duration:  { default: 0.16, unit: s, min: 0.08, max: 0.3, export: Player.dash_duration }
-dash_cooldown:  { default: 0.6, unit: s,  min: 0.2, max: 2.0, export: Player.dash_cooldown }
-iframe_window:  { default: 0.1, unit: s,  min: 0,   max: 0.16, note: "≤ dash_duration" }
+dash_distance =  { default = 96, unit = "px", min = 48, max = 160, export = "Player.DashDistance" }
+dash_duration =  { default = 0.16, unit = "s", min = 0.08, max = 0.3, export = "Player.DashDuration" }
+dash_cooldown =  { default = 0.6, unit = "s", min = 0.2, max = 2.0, export = "Player.DashCooldown" }
+iframe_window =  { default = 0.1, unit = "s", min = 0, max = 0.16, note = "≤ dash_duration" }
 ```
 ````
 
@@ -345,20 +341,20 @@ stateDiagram-v2
     in_progress --> verifying: all tasks merged
     verifying --> done: auto + playtest pass
     verifying --> in_progress: playtest fails
-    done --> archived: gamespec archive (deltas → system issues), issue closed
+    done --> archived: gamespec archive (deltas → wiki), issue closed
     approved --> draft: content edited (hash drift)
     draft --> rejected: issue closed as not planned
     rejected --> [*]
     archived --> [*]
 ```
 
-**Gates:** `ready` requires a clean check. `approved` requires an explicit `gamespec approve <n> --yes`; per your D5 pick, **anyone can run it, with the flag**, and the tool records who did it and the content hash. `done` requires every verification row to have a result.
+**Gates:** `ready` requires a clean check. `approved` requires `gamespec approve <n> --yes`. Anyone can run it (D5), but whether an **agent** may approve is configurable per project and per tier (R5, `[approval]` in `gamespec.toml`). The tool records who approved and the content hash in the approval fields. `done` requires every verification row to have a result.
 
-A GitHub Action re-runs `gamespec check` on every issue edit (`issues: [opened, edited]`), updates the `status:` label, and posts or updates one check-result comment. That way the gates work even when someone edits the issue from the GitHub app.
+A GitHub Action re-runs `gamespec check` on every issue edit (`issues: [opened, edited]`), updates the **Spec status** field, and posts or updates one check-result comment. That way the gates work even when someone edits the issue from the GitHub app.
 
 ## Constitution
 
-The pinned **constitution issue** (`kind:constitution`) holds the project's non-negotiables. It is short and checked by machine where possible. Example: [`examples/issues/1-constitution.md`](../examples/issues/1-constitution.md).
+The **Constitution wiki page** holds the project's non-negotiables. It is short and checked by machine where possible. Example: [`examples/wiki/Constitution.md`](../examples/wiki/Constitution.md).
 
 | Key | Pillar | Measurable guard |
 |-----|--------|------------------|
@@ -367,7 +363,7 @@ The pinned **constitution issue** (`kind:constitution`) holds the project's non-
 
 | ID | Engineering rule |
 |----|------------------|
-| ENG-1 | C# for all game code (decision D6). |
+| ENG-1 | C# for all game code (D6). GDScript only for web-targeted games, decided in the setup spec (R6). |
 | ENG-2 | Every tunable number is an `[Export]` property on a node or `Resource`. |
 | ENG-3 | Scenes are composed; inheritance depth ≤ 2. |
 | ENG-4 | Signals up, calls down. |

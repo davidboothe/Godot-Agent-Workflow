@@ -99,13 +99,13 @@ flowchart LR
         G4["gamespec-scene"] --> SVG4["SVG"]
         H["mockup.html"] -->|"headless Chromium<br/>(driven from Rust)"| PNG["PNG"]
     end
-    Rendered -->|"pushed to gamespec-assets branch,<br/>linked from the issue"| Native
+    Rendered -->|"pushed to the wiki repo,<br/>linked from the issue"| Native
 ```
 
 Rule of thumb:
 - **Mermaid first.** GitHub renders it, agents write it well, and it diffs cleanly.
 - **`gamespec-*` blocks** for game-specific visuals Mermaid can't express (tile maps, frame data, wireframes). Their source is readable text, so they still mean something on GitHub before rendering.
-- **HTML mockups** only for hi-fi UI. The PNG goes on the assets branch, so the issue shows it without a build.
+- **HTML mockups** only for hi-fi UI. The PNG goes in the wiki repo, so the issue shows it without a build.
 
 ## Minimum visuals by type (preview)
 
