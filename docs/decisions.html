@@ -56,8 +56,8 @@ pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);bo
 <header class="band">
   <div class="wrap">
     <h1>gamespec decisions, round 3</h1>
-    <p class="lede">Rounds 1 and 2 are recorded below. Two questions are left, plus six things I'll verify in quick tests before building.</p>
-    <div class="prog"><div class="bar"><i id="fill"></i></div><p><span id="count">0 of 2 decided</span><span>Choices are saved on this device</span></p></div>
+    <p class="lede">Rounds 1 and 2 are recorded below. Four questions are left (three of them about the wiki), plus six things I'll verify in quick tests before building.</p>
+    <div class="prog"><div class="bar"><i id="fill"></i></div><p><span id="count">0 of 4 decided</span><span>Choices are saved on this device</span></p></div>
   </div>
 </header>
 <main class="band" style="padding-top:0"><div class="wrap">
@@ -78,16 +78,26 @@ pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);bo
 </div></footer>
 <script>
 {
-const DONE=[['D1','Tool name: gamespec'],['D2','TOML for config, tuning blocks and local scratch headers'],['D3 + D4 + R4',"Specs live in the game repo's GitHub issues; the issue number is the ID"],['D5 + R5','Anyone can approve with --yes; whether agents can is set per project and tier'],['D6 + R6','C# by default; GDScript allowed for web games'],['D7','GUT and gdUnit4 both supported'],['D8','No AI calls in v1; an advisory hook for later'],['D9','You attach images to issues as usual'],['D10','HTML mockups for v1'],['R1','Living docs (Constitution, System pages) in the GitHub wiki'],['R3','Native GitHub fields hold type, tier, status, pillars and approval; no metadata block in the body'],['Q2','12 game-dev families as issue types: Concept, Gameplay, World, Narrative, Art, Audio, UI/UX, Tech, Tools, QA, Platform, Release. One spec-type field per family']];
+const DONE=[['D1','Tool name: gamespec'],['D2','TOML for config, tuning blocks and local scratch headers'],['D3 + D4 + R4',"Specs live in the game repo's GitHub issues; the issue number is the ID"],['D5 + R5','Anyone can approve with --yes; whether agents can is set per project and tier'],['D6 + R6','C# by default; GDScript allowed for web games'],['D7','GUT and gdUnit4 both supported'],['D8','No AI calls in v1; an advisory hook for later'],['D9','You attach images to issues as usual'],['D10','HTML mockups for v1'],['R1','GitHub wiki for living docs, now being revisited (W1 to W3)'],['R3','Native GitHub fields hold type, tier, status, pillars and approval; no metadata block in the body'],['Q2','12 game-dev families as issue types: Concept, Gameplay, World, Narrative, Art, Audio, UI/UX, Tech, Tools, QA, Platform, Release. One spec-type field per family']];
 const D=[
  {id:'Q1',q:"CI jobs can't upload attachments yet. What should they do?",why:"You were right: since gh v2.99, agents attach images and videos to issues exactly like a person, with a normal token. I had only checked the REST API description, where the endpoint isn't listed. One gap remains: Actions' built-in GITHUB_TOKEN is refused by the upload endpoint (an open GitHub issue).",o:[
   ['Fall back to wiki images','CI posts images hosted in the wiki repo; no videos from CI. Revisit when GitHub fixes it.',1],
   ["Use a bot account's token",'Store a bot PAT as a secret so CI can attach images and videos too.'],
   ['CI never posts media','Only agents running as you attach media.']]},
- {id:'Q3',q:'Wikis have no pull requests. How should archive update wiki pages?',why:"Archiving merges a closed spec's rule changes into the System wiki pages.",o:[
-  ['Ask first when rules change','Post the proposed wiki diff on the issue and wait for a thumbs-up when rules are modified or removed. Pure additions push directly.',1],
-  ['Always push directly','Link the wiki commit in the closing comment; fix mistakes afterwards.'],
-  ['Always ask first','Every wiki change waits for a thumbs-up.']]}
+ {id:'W1',q:'Where should the living system docs live?',why:"These are the 'current truth' pages per system (for example Movement: its rules and tuning today). They are built from closed specs, so they are machine-made content that still needs review, history and diffs. A wiki has no pull requests, so changes can't be reviewed first.",o:[
+  ['Generate them, store nothing','gamespec rebuilds each system doc on demand by replaying the ADDED/MODIFIED/REMOVED rules from closed spec issues. Review already happened on each spec. Optionally publish a read-only copy (wiki or Pages) marked "generated".',1],
+  ['design branch in the game repo','An orphan branch outside the code. Changes arrive as pull requests, so you get review, diffs and history. One repo.'],
+  ['Separate design repo','For example example-platformer-design. Full pull-request review; a second repo to manage.'],
+  ['Wiki, with approval first','gamespec posts the proposed wiki change on the issue and waits for a thumbs-up before pushing.'],
+  ['Living-doc issues','One issue per system, edited by gamespec. Comments give review. Only 3 issues can be pinned per repo.']]},
+ {id:'W2',q:'Where should HTML mockup sources live?',why:'The rendered PNGs are issue attachments, but the HTML that produced them can\'t be attached (wrong file type). The example HUD mockup is about 3 KB.',o:[
+  ['Inside the spec issue','A collapsed code block at the end of the issue. Stays with the spec; checked against the 65,536-character limit. Large ones move to a gist.',1],
+  ['A gist per spec','Versioned, multiple files, linked from the issue. Secret gists are unlisted, not private.'],
+  ['design branch or design repo','Next to the living docs, if you choose that for W1.']]},
+ {id:'W3',q:'What is the wiki for, then?',why:'Wikis are good for free-form docs that people write and edit directly, and bad for machine-made content that needs review.',o:[
+  ['Human docs only','Pillars and vision, art style guide, glossary, onboarding, how-to-play. gamespec only reads it (for example, pillar names).',1],
+  ['Nothing','Pillars go in a Concept/vision issue; no wiki at all.'],
+  ['Everything, as planned','Constitution, system docs and assets, with the review gap.']]}
 ];
 const D2=[];
 const SD=[
@@ -98,7 +108,7 @@ const SD=[
  ['Fields on personal accounts','Issue fields and types work for your repo and plan','R3 depends on it'],
  ['C# Web export','Status for your Godot version','R6 assumes it is unsupported']
 ];
-const KEY='gamespec-decisions-r3c';const ALL=D.concat(D2);
+const KEY='gamespec-decisions-r3d';const ALL=D.concat(D2);
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
