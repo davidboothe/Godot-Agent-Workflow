@@ -1,6 +1,6 @@
-<!-- Example GitHub wiki page: System-Movement (living doc, decision R1) -->
+# System · Movement
 
-> Living document: the current truth. Changed only by `gamespec archive`, which merges the deltas from closed spec issues into this wiki page.
+> Living doc in the game repo (`design/systems/movement.md`): the current truth. It changes in the **same PR** as the code that implements a spec's `ADDED` / `MODIFIED` / `REMOVED` rules, so docs and code never drift. `gamespec check --pr` enforces it.
 
 ## Requirements
 
@@ -16,7 +16,7 @@ WHEN `jump` is released WHILE rising THE player SHALL multiply vertical velocity
 ### REQ-MOVE-004 · Momentum
 WHEN movement input stops THE player SHALL decelerate to 0 over {run_decel_time}.
 
-> #42 proposes `MODIFIED` REQ-MOVE-004 (momentum after dash). After archive, this section will show the merged text and a history link.
+> #42 proposes `MODIFIED` REQ-MOVE-004 (momentum after dash). The PR that implements it changes this section in the same diff, and adds a History row.
 
 ## Tuning
 
@@ -31,6 +31,6 @@ jump_cut_ratio = { default = 0.5, unit = "ratio", min = 0, max = 1, export = "Pl
 
 ## History
 
-| Spec | Change | Archived |
+| Spec | Change | Merged (PR) |
 |------|--------|----------|
-| #40 | Initial movement | 2026-12-01 |
+| #40 | Initial movement | 2026-12-01 (PR #41) |

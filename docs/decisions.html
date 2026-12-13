@@ -55,15 +55,14 @@ pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);bo
 <body>
 <header class="band">
   <div class="wrap">
-    <h1>gamespec decisions, round 3</h1>
-    <p class="lede">Rounds 1 and 2 are recorded below. Four questions are left (three of them about the wiki), plus six things I'll verify in quick tests before building.</p>
-    <div class="prog"><div class="bar"><i id="fill"></i></div><p><span id="count">0 of 4 decided</span><span>Choices are saved on this device</span></p></div>
+    <h1>gamespec decisions: all decided</h1>
+    <p class="lede">Rounds 1 to 3 are recorded below. No questions are left. Four things remain to verify in quick tests before building.</p>
+    
   </div>
 </header>
 <main class="band" style="padding-top:0"><div class="wrap">
  <h3>Already decided</h3>
  <table class="stack"><thead><tr><th>#</th><th>Decision</th></tr></thead><tbody id="done"></tbody></table>
- <h3>Follow-up questions</h3>
  <div id="list"></div>
  <h3>Things I'll verify before building</h3>
  <p class="why">No decision needed. These are facts I can't confirm from the API docs alone.</p>
@@ -71,80 +70,21 @@ pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);bo
  <div id="list2"></div>
  <pre id="out"></pre>
 </div></main>
-<footer class="foot"><div class="wrap">
-  <button class="cta alt" id="rec" type="button">Use all recommendations</button>
-  <button class="cta" id="copy" type="button">Copy my answers</button>
-  <span id="msg"></span>
-</div></footer>
+
 <script>
 {
-const DONE=[['D1','Tool name: gamespec'],['D2','TOML for config, tuning blocks and local scratch headers'],['D3 + D4 + R4',"Specs live in the game repo's GitHub issues; the issue number is the ID"],['D5 + R5','Anyone can approve with --yes; whether agents can is set per project and tier'],['D6 + R6','C# by default; GDScript allowed for web games'],['D7','GUT and gdUnit4 both supported'],['D8','No AI calls in v1; an advisory hook for later'],['D9','You attach images to issues as usual'],['D10','HTML mockups for v1'],['R1','GitHub wiki for living docs, now being revisited (W1 to W3)'],['R3','Native GitHub fields hold type, tier, status, pillars and approval; no metadata block in the body'],['Q2','12 game-dev families as issue types: Concept, Gameplay, World, Narrative, Art, Audio, UI/UX, Tech, Tools, QA, Platform, Release. One spec-type field per family']];
-const D=[
- {id:'Q1',q:"CI jobs can't upload attachments yet. What should they do?",why:"You were right: since gh v2.99, agents attach images and videos to issues exactly like a person, with a normal token. I had only checked the REST API description, where the endpoint isn't listed. One gap remains: Actions' built-in GITHUB_TOKEN is refused by the upload endpoint (an open GitHub issue).",o:[
-  ['Fall back to wiki images','CI posts images hosted in the wiki repo; no videos from CI. Revisit when GitHub fixes it.',1],
-  ["Use a bot account's token",'Store a bot PAT as a secret so CI can attach images and videos too.'],
-  ['CI never posts media','Only agents running as you attach media.']]},
- {id:'W1',q:'Where should the living system docs live?',why:"These are the 'current truth' pages per system (for example Movement: its rules and tuning today). They are built from closed specs, so they are machine-made content that still needs review, history and diffs. A wiki has no pull requests, so changes can't be reviewed first.",o:[
-  ['Generate them, store nothing','gamespec rebuilds each system doc on demand by replaying the ADDED/MODIFIED/REMOVED rules from closed spec issues. Review already happened on each spec. Optionally publish a read-only copy (wiki or Pages) marked "generated".',1],
-  ['design branch in the game repo','An orphan branch outside the code. Changes arrive as pull requests, so you get review, diffs and history. One repo.'],
-  ['Separate design repo','For example example-platformer-design. Full pull-request review; a second repo to manage.'],
-  ['Wiki, with approval first','gamespec posts the proposed wiki change on the issue and waits for a thumbs-up before pushing.'],
-  ['Living-doc issues','One issue per system, edited by gamespec. Comments give review. Only 3 issues can be pinned per repo.']]},
- {id:'W2',q:'Where should HTML mockup sources live?',why:'The rendered PNGs are issue attachments, but the HTML that produced them can\'t be attached (wrong file type). The example HUD mockup is about 3 KB.',o:[
-  ['Inside the spec issue','A collapsed code block at the end of the issue. Stays with the spec; checked against the 65,536-character limit. Large ones move to a gist.',1],
-  ['A gist per spec','Versioned, multiple files, linked from the issue. Secret gists are unlisted, not private.'],
-  ['design branch or design repo','Next to the living docs, if you choose that for W1.']]},
- {id:'W3',q:'What is the wiki for, then?',why:'Wikis are good for free-form docs that people write and edit directly, and bad for machine-made content that needs review.',o:[
-  ['Human docs only','Pillars and vision, art style guide, glossary, onboarding, how-to-play. gamespec only reads it (for example, pillar names).',1],
-  ['Nothing','Pillars go in a Concept/vision issue; no wiki at all.'],
-  ['Everything, as planned','Constitution, system docs and assets, with the review gap.']]}
-];
+const DONE=[['D1','Tool name: gamespec'],['D2','TOML for config, tuning blocks and local scratch headers'],['D3 + D4 + R4',"Specs live in the game repo's GitHub issues; the issue number is the ID"],['D5 + R5','Anyone can approve with --yes; whether agents can is set per project and tier'],['D6 + R6','C# by default; GDScript allowed for web games'],['D7','GUT and gdUnit4 both supported'],['D8','No AI calls in v1; an advisory hook for later'],['D9','You attach images to issues as usual'],['D10','HTML mockups for v1'],['R1 → W1–W3','Nothing goes in a wiki. Pillars: design/vision.md. Engineering rules: AGENTS.md (CLAUDE.md = @AGENTS.md). Living system docs: design/systems/*.md, updated in the same PR as the code'],['W3','HTML mockup sources on a temporary mockups/<issue> branch, deleted when the spec closes; reusable templates in design/mockups/templates/'],['Q1','CI never posts media; it runs checks and tests only'],['R3','Native GitHub fields hold type, tier, status, pillars and approval; no metadata block in the body'],['Q2','12 game-dev families as issue types: Concept, Gameplay, World, Narrative, Art, Audio, UI/UX, Tech, Tools, QA, Platform, Release. One spec-type field per family']];
+const D=[];
 const D2=[];
 const SD=[
- ['Upload with our tokens','Attachment uploads work with your gh login, a fine-grained PAT and agents running as you','Attachments are the main media route'],
- ['Mermaid on wiki pages','Diagrams render on wiki pages','System pages rely on diagrams'],
+ ['Upload with our tokens','Attachment uploads work with your gh login, a fine-grained PAT and agents running as you','Attachments are the only media route'],
  ['Field budget','18 gamespec fields plus 4 GitHub defaults fit the 25-field limit','One type field per family'],
- ['Fresh wiki setup','A new wiki may need its first page made in the web UI','gamespec init may need one manual step'],
  ['Fields on personal accounts','Issue fields and types work for your repo and plan','R3 depends on it'],
  ['C# Web export','Status for your Godot version','R6 assumes it is unsupported']
 ];
-const KEY='gamespec-decisions-r3d';const ALL=D.concat(D2);
-let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const list=document.getElementById('list'),list2=document.getElementById('list2');
 document.getElementById('done').innerHTML=DONE.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
 document.getElementById('sdlc').innerHTML=SD.map((r,i)=>`<li><span class="k">${i+1}</span><b>${esc(r[0])}</b><small>${esc(r[1])}</small><small style="grid-column:2">Why it matters: ${esc(r[2])}</small></li>`).join('');
-function card(d,i){const s=S[d.id]||{};return `<article id="c-${d.id}" class="${s.pick!=null?'done':''}">
-  <div class="num">${d.id}</div><h2>${esc(d.q)}</h2><p class="why">${esc(d.why)}</p>
-  <div class="opts">${d.o.map((o,j)=>`<button class="o" type="button" data-d="${i}" data-j="${j}" aria-pressed="${s.pick===j}"><b>${esc(o[0])}${o[2]?'<em>recommended</em>':''}</b>${o[1]?`<span>${esc(o[1])}</span>`:''}</button>`).join('')}</div>
-  <textarea id="n-${d.id}" data-d="${i}" placeholder="Optional note or other answer">${esc(s.note||'')}</textarea>
- </article>`}
-function render(){list.innerHTML=D.map(d=>card(d,ALL.indexOf(d))).join('');list2.innerHTML=D2.map(d=>card(d,ALL.indexOf(d))).join('');upd();}
-function upd(){
- const n=ALL.filter(d=>S[d.id]&&(S[d.id].pick!=null||S[d.id].note)).length;
- document.getElementById('fill').style.width=(n/ALL.length*100)+'%';
- document.getElementById('count').textContent=n+' of '+ALL.length+' decided';
-}
-const onClick=e=>{const b=e.target.closest('button.o');if(!b)return;
- const d=ALL[+b.dataset.d];const s=S[d.id]=S[d.id]||{};s.pick=+b.dataset.j;save();
- const card=b.closest('article');card.classList.add('done');
- card.querySelectorAll('button.o').forEach(x=>x.setAttribute('aria-pressed',x===b));upd();};
-list.addEventListener('click',onClick);list2.addEventListener('click',onClick);
-const onIn=e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;
- const d=ALL[+t.dataset.d];(S[d.id]=S[d.id]||{}).note=t.value;save();upd();};
-list.addEventListener('input',onIn);list2.addEventListener('input',onIn);
-document.getElementById('rec').addEventListener('click',()=>{
- ALL.forEach(d=>{const s=S[d.id]=S[d.id]||{};if(s.pick==null)s.pick=d.o.findIndex(o=>o[2]);});save();render();
- document.getElementById('msg').textContent='Filled the recommended option into every card you hadn\'t touched.';});
-function text(){return 'My gamespec decisions (round 3):\n'+ALL.map(d=>{const s=S[d.id]||{};
- const p=s.pick!=null?d.o[s.pick][0]:'(no pick)';return `${d.id} ${d.q} → ${p}${s.note?' — note: '+s.note:''}`}).join('\n');}
-document.getElementById('copy').addEventListener('click',async()=>{
- const t=text(),out=document.getElementById('out'),m=document.getElementById('msg');
- try{await navigator.clipboard.writeText(t);m.textContent='Copied. Paste it into the chat.';out.style.display='none';}
- catch(e){out.textContent=t;out.style.display='block';m.textContent='Couldn\'t copy automatically. Press and hold the text below to copy it.';out.scrollIntoView({block:'center'});}
-});
-render();
 }
 </script>
 </body>

@@ -1,6 +1,6 @@
 # 09 · Open Questions & Proposed Build Plan
 
-> **Status:** Rounds 1–2 decided (R2 corrected) · Q2 decided · Q1 and Q3 open · spikes listed · **Read time:** 4 min
+> **Status:** Rounds 1–3 decided (R2 corrected, R1 reversed: no wiki) · no open questions · 4 spikes left · **Read time:** 4 min
 
 ## Decision log (round 1, 2026-12-13)
 
@@ -21,7 +21,7 @@
 
 | # | Question | Decision | What changed |
 |---|----------|----------|--------------|
-| R1 | Where living docs live | **GitHub Wiki** | `Constitution` and `System-*` wiki pages; `archive` pushes to `REPO.wiki.git` |
+| R1 | Where living docs live | ~~GitHub Wiki~~ (reversed in round 3) | `Constitution` and `System-*` wiki pages; `archive` pushes to `REPO.wiki.git` |
 | R2 | Images | **You were right.** Since gh v2.99 (Aug 2026), `gh issue create/edit/comment --attach` uploads images *and videos* to `user-attachments` with a normal token, the same as drag-and-drop. I had checked only the REST API description, and the endpoint isn't listed there. Verified in GitHub's docs and the gh source | Images and videos are real issue attachments; gamespec uploads them itself. Wiki `_assets/` keeps only HTML mockup sources and a CI fallback |
 | R3 | Truth for type/status/tier | **Native GitHub fields** | Re-checked the API: personal accounts can define **issue types** and **custom issue fields** (text, number, date, single/multi select). The TOML block is gone from issue bodies |
 | R4 | Which repo | **The game repo** | Unchanged |
@@ -29,28 +29,23 @@
 | R6 | C# vs Web | **Allow GDScript for web games** | `language` per project; rule GS608 enforces language ↔ platforms; drift checks read both `[Export]` and `@export` |
 | D8 | AI inside gamespec | **Not in v1; leave a hook** | Advisory-only `[hooks]` in `gamespec.toml` (see [07](07-tooling-architecture.md#extension-hook-d8-no-ai-in-v1)) |
 
-## Decision log (round 3, partial)
+## Decision log (round 3)
 
 | # | Question | Decision | What changed |
 |---|----------|----------|--------------|
 | Q2 | Native issue types | **12 game-dev families** (researched by a subagent; see [04](04-issue-types.md#sources-behind-the-families)) | Concept, Gameplay, World, Narrative, Art, Audio, UI/UX, Tech, Tools, QA, Platform, Release; 93 spec types; one type field per family |
-
-## Round 3: open questions
-
-| # | Question | Options | Recommendation |
-|---|----------|---------|----------------|
-| Q1 | CI jobs with only `GITHUB_TOKEN` can't upload attachments yet. What should they do? | Fall back to wiki-hosted images, no videos · use a bot account's PAT stored as a secret so CI can attach videos too · CI never posts media | **Fall back to the wiki**, and revisit when cli/cli#14309 is fixed. Most media comes from agents running as you anyway |
-| Q3 | Wikis have no pull requests. How does `archive` change wiki pages? | Push directly and link the wiki commit in the closing comment · post the proposed wiki diff on the issue and wait for 👍 first | **Post the diff, wait for 👍** for MODIFIED/REMOVED rules; direct push for pure ADDED |
+| Q1 | What CI does about media | **CI never posts media** | CI runs checks and tests only. No wiki fallback, no bot PAT. `render`/`attach` refuse in CI; `doctor` reports tokens that can't upload |
+| W1 | Where vision and pillars live | **`design/vision.md` in the game repo**; engineering rules in **`AGENTS.md`** (`CLAUDE.md` = `@AGENTS.md`) | Agents read the rules automatically; pillar changes are reviewed in PRs |
+| W2 | Where living system docs live | **`design/systems/*.md` in the game repo** | Updated in the same PR as the code (ENG-6, new rule GS209). `archive` now verifies and closes instead of pushing anywhere |
+| W3 | Where HTML mockup sources live | **A temporary `mockups/<n>` branch**, deleted when the spec closes | Reusable templates go in `design/mockups/templates/` on main |
+| R1 | *(reversed)* GitHub Wiki | **Nothing goes in a wiki** | Wikis have no PRs, so doc changes would skip review. Q3 (how archive edits the wiki) is moot; spikes S1b, S2, S4 dropped |
 
 ## Spikes before building (verify, don't assume)
 
 | # | Check | Why it matters |
 |---|-------|----------------|
-| S1 | The upload endpoint works with the token types we'll use (gh login, fine-grained PAT, Claude/Copilot agents) on your repos | Attachments are the main media route |
-| S1b | Wiki-hosted fallback images render in **private** repo issues | Only matters for the CI fallback |
-| S2 | Mermaid renders on wiki pages | System pages rely on diagrams |
+| S1 | The upload endpoint works with the token types we'll use (gh login, fine-grained PAT, Claude/Copilot agents) on your repos | Attachments are the only media route |
 | S3 | Field budget: 18 gamespec fields + GitHub's 4 defaults fit under the 25-field limit, and per-type pinning works as documented | Families use one type field each |
-| S4 | A fresh wiki needs its first page created in the web UI before `git push` works | `gamespec init` may need one manual step |
 | S5 | Issue fields/types are available on personal accounts for your repo and plan (they're in the API description; may be in preview) | R3 depends on it |
 | S6 | Godot 4 C# Web export status for your Godot version | R6 assumes it's unsupported |
 

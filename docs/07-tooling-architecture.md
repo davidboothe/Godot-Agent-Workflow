@@ -15,20 +15,20 @@ Specs live in GitHub issues, so most commands take an issue number and need netw
 
 | Command | Does | Needs browser? | Needs network? |
 |---------|------|:--:|:--:|
-| `gamespec init [--agents]` | Writes `gamespec.toml`, agent files, issue forms and Actions into the game repo; creates the issue types, custom fields and wiki pages (Constitution, Home) | | ✅ |
-| `gamespec sync-fields` | Re-syncs field options (Pillars, Systems) from the wiki | | ✅ |
+| `gamespec init [--agents]` | Writes `gamespec.toml`, agent files, issue forms and Actions into the game repo; creates the issue types and custom fields; scaffolds `design/vision.md`, `design/systems/` and `design/mockups/templates/` | | ✅ |
+| `gamespec sync-fields` | Re-syncs field options (Pillars, Systems) from `design/` | | ✅ |
 | `gamespec new --type T` | Creates a spec issue from the type template | | ✅ |
 | `gamespec promote <n> <card>` | Brainstorm card in issue `<n>` → new spec issue | | ✅ |
 | `gamespec pull <n>` / `push <n>` | Round-trips an issue body through `.gamespec/work/<n>.md` (git-ignored); `push` refuses if the issue changed meanwhile | | ✅ |
 | `gamespec check [<n>…\|file] [--format text\|json\|sarif] [--pr]` | Runs the rules against issues, scratch files or a PR | | for issues |
 | `gamespec fix <n>` | Applies safe autofixes | | ✅ |
-| `gamespec render <n>` | `gamespec-*` → SVG/PNG; Mermaid validation; HTML mockups → PNG; attaches them to the issue (wiki fallback in CI) | Mermaid & HTML only | ✅ |
+| `gamespec render <n>` | `gamespec-*` → SVG/PNG; Mermaid validation; HTML mockups → PNG; attaches them to the issue (refuses in CI: CI never posts media) | Mermaid & HTML only | ✅ |
 | `gamespec attach <n> <file>…` | Uploads images/videos as `user-attachments` and places them in the body | | ✅ |
 | `gamespec review <n>` | Builds the single-file review HTML (optional, for deep reviews) | for renders | ✅ |
 | `gamespec approve <n> --yes` | Approval gate (anyone, with the flag, per D5); records who + content hash | | ✅ |
 | `gamespec slice <n>` | Tasks table → sub-issues | | ✅ |
 | `gamespec verify <n>` | Runs Godot tests (if configured), drift checks, posts the playtest script as a comment | Godot binary optional | ✅ |
-| `gamespec archive <n>` | Applies deltas to the wiki's system pages (git push to `REPO.wiki.git`); closes the spec issue | | ✅ |
+| `gamespec archive <n>` | Verifies every delta is already in `design/systems/` (GS209), deletes the `mockups/<n>` branch, closes the spec issue | | ✅ |
 | `gamespec status` | Board-like summary of all spec issues | | ✅ |
 | `gamespec schema` | Prints JSON Schemas (metadata, tuning, config) | | |
 | `gamespec mcp` | MCP server on stdio exposing the commands as typed tools | | |
@@ -70,7 +70,6 @@ flowchart TB
 | CLI | `clap` (derive) | Standard; generates shell completions and man pages | — |
 | Markdown AST with positions | `comrak` (GFM) | Source positions for diagnostics and autofix; GFM tables | `markdown-rs` (mdast), `pulldown-cmark` (faster, flatter) |
 | Config, tuning blocks, scratch headers | `toml` (decided: D2) | First-class in Rust, strict, no YAML 1.1 surprises | — |
-| Wiki | `git` CLI or `gix` against `REPO.wiki.git` | The wiki's only API is git | — |
 | Config | `toml` | Rust-native, strict | — |
 | Schemas | `schemars` | Same types produce the JSON Schema for non-Rust agents | — |
 | Diagnostics | `miette` | Pretty spans in a terminal; JSON/SARIF serialization is our own | `ariadne`, `codespan-reporting` |
@@ -85,7 +84,7 @@ flowchart TB
 | Godot class DB | Generated from `extension_api.json` per version, embedded | Validates node classes offline | Query a Godot binary at runtime |
 | Hashing | `blake3` | Fast content hashes for approval and render freshness | `sha2` |
 | GitHub | `octocrab` + raw REST | Issues, issue types, issue fields, sub-issues, dependencies are all REST | `reqwest` directly |
-| Attachments | Direct `POST uploads.github.com/user-attachments/assets?name=…&content_type=…&repository_id=…` (what `gh --attach` calls), behind a trait | Same result as drag-and-drop; no gh dependency | Shell out to `gh ≥ 2.99 --attach`; wiki fallback when the token gets 404 (Actions `GITHUB_TOKEN`) |
+| Attachments | Direct `POST uploads.github.com/user-attachments/assets?name=…&content_type=…&repository_id=…` (what `gh --attach` calls), behind a trait | Same result as drag-and-drop; no gh dependency | Shell out to `gh ≥ 2.99 --attach`. No fallback: a token that gets 404 (Actions `GITHUB_TOKEN`) is reported by `doctor` |
 | MCP | `rmcp` (official Rust SDK) | Typed tools, stdio transport | — |
 | Templates | `minijinja` | Spec templates, review page, agent files | `askama` (compile-time) |
 | Tests | `insta` snapshots + fixture repos | Golden files for diagnostics, SVGs, issue bodies | — |
@@ -119,16 +118,16 @@ flowchart LR
 Mockups are plain HTML with a tiny contract, so screenshots are deterministic:
 
 ```html
-<!-- wiki repo: _assets/issue-42/hud-mockup.html -->
+<!-- branch mockups/42: hud-mockup.html -->
 <!doctype html>
 <meta name="gamespec:viewport" content="1920x1080">
 <meta name="gamespec:states" content="ready,cooling">   <!-- one PNG per state -->
-<link rel="stylesheet" href="../ui/theme.css">  <!-- shared game theme tokens -->
+<link rel="stylesheet" href="theme.css">  <!-- copied from design/mockups/templates/ -->
 <body data-state="ready"> … </body>
 ```
 
-- One PNG per declared state (`hud-mockup.ready.png`, `hud-mockup.cooling.png`), applied via `data-state`. The PNGs are attached to the issue; the HTML source stays in the wiki repo.
-- A shared `_assets/ui/theme.css` in the wiki repo keeps mockups consistent with the game's palette and fonts, and can later be generated from a Godot `Theme` resource.
+- One PNG per declared state (`hud-mockup.ready.png`, `hud-mockup.cooling.png`), applied via `data-state`. The PNGs are attached to the issue; the HTML lives on the temporary `mockups/42` branch and is deleted with it when the spec closes.
+- Reusable pieces (a `theme.css` with the game's palette and fonts, layout templates like [`hud-overlay.html`](../examples/repo/design/mockups/templates/hud-overlay.html)) live in `design/mockups/templates/` on main. `theme.css` can later be generated from a Godot `Theme` resource.
 - No network access is allowed during the screenshot (blocked via CDP), so renders are reproducible.
 
 ## Godot integration points

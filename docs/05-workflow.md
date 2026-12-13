@@ -28,7 +28,7 @@ flowchart LR
     end
     B1 -->|"promote cards"| S1
     S4 --> I1 --> V1
-    A1 -.->|"wiki updated"| B1
+    A1 -.->|"design/systems up to date"| B1
 ```
 
 | Command | Mode | What the agent does | What `gamespec` enforces |
@@ -39,9 +39,9 @@ flowchart LR
 | `/gamespec-review` | Strict | Renders visuals, opens the review page, summarizes "review focus" | `ready` gate; renders are fresh |
 | *(you)* `gamespec approve` | Gate | — | Human-only; stores the content hash |
 | `/gamespec-slice` | Strict | Splits the work into vertical slices; creates sub-issues | Each REQ covered by ≥ 1 task; no orphan tasks |
-| `/gamespec-build <task>` | Free | Implements one task on a branch, opens a PR referencing REQ IDs | PR check: spec still approved, no drift, REQs referenced |
+| `/gamespec-build <task>` | Free | Implements one task on a branch, updates the matching `design/systems/*.md` page, opens a PR referencing REQ IDs | PR check: spec still approved, no drift, REQs referenced, system doc updated (GS209) |
 | `/gamespec-verify` | Strict | Runs automated tests; produces a playtest script for you | Every verification row has a result |
-| `/gamespec-archive` | Strict | Merges deltas into the wiki's system pages; closes the spec issue | Deltas apply cleanly |
+| `/gamespec-archive` | Strict | Confirms the system docs in `design/systems/` already carry the deltas (they were updated in the build PRs); deletes the `mockups/<n>` branch; closes the spec issue | Every delta is present in the system doc (GS209) |
 
 ## Brainstorm mode
 
@@ -124,7 +124,7 @@ sequenceDiagram
     Agent->>G: gamespec verify 42
     G-->>You: playtest script (3 checks) as an issue comment
     You->>GH: results
-    Agent->>G: gamespec archive 42 (deltas → wiki, close #42)
+    Agent->>G: gamespec archive 42 (verify system doc, delete mockups/42, close #42)
 ```
 
 ## The review experience
@@ -158,11 +158,11 @@ Design rules for the review page:
 | Dependencies | Native "blocked by" | Relations |
 | Tasks | Sub-issues | Sub-issues / subtasks |
 | Epic | Parent issue | Project / epic |
-| Images, videos | Issue attachments for everyone: people by drag-and-drop, agents via the same upload `gh --attach` uses. CI with `GITHUB_TOKEN`: wiki-hosted images only | Attachment upload |
+| Images, videos | Issue attachments for everyone: people by drag-and-drop, agents via the same upload `gh --attach` uses. CI never posts media | Attachment upload |
 | Review | Issue comment thread + PR review | Comments |
 | Spec gate | Action on issue edits → check comment + *Spec status* field | Webhook + CLI |
 | Code gate | Action `gamespec check --pr` → SARIF annotations on PR | Generic CLI exit code |
-| Living docs | GitHub wiki: `Constitution`, `System-*` pages | Docs / wiki pages |
+| Living docs | Game repo: `design/vision.md`, `design/systems/*.md`, `AGENTS.md`; changed by PR | Same (docs travel with the code) |
 
 **Truth lives in GitHub's own data:** the body for content, native fields for metadata. Anyone can change a field from the GitHub UI or app; the Action re-checks and comments if a change breaks a rule (for example, status set to `approved` without approval fields). Concurrent body edits are caught by `push` comparing `updated_at`.
 

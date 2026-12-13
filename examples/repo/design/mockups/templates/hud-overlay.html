@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="gamespec:viewport" content="960x540">
+<meta name="gamespec:states" content="default">
+<title>Template: HUD overlay on a gameplay backdrop</title>
+<style>
+  /* Copy this file to a mockups/<issue> branch, then replace the .hud contents. */
+  :root { --bg:#1b2233; --panel:#0e1320cc; --accent:#5ad1ff; --text:#e8ecf4; --font: ui-monospace, Menlo, monospace; }
+  html,body { margin:0; width:960px; height:540px; overflow:hidden; font-family:var(--font); color:var(--text); }
+  body { background: linear-gradient(#0000 70%, #2b3a2b 70% 74%, #1e281e 74%), radial-gradient(circle at 70% 30%, #34405e, var(--bg) 60%); }
+  .hud { position:absolute; left:20px; top:20px; padding:10px 12px; background:var(--panel); border-radius:8px; }
+  .callout { position:absolute; font-size:12px; background:#fff1; border:1px dashed #fff6; padding:4px 6px; border-radius:4px; }
+</style>
+</head>
+<body data-state="default">
+  <div class="hud">HUD element</div>
+  <div class="callout" style="left:200px;top:28px">① describe what the reviewer should look at</div>
+</body>
+</html>

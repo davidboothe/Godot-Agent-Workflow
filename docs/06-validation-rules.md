@@ -26,7 +26,7 @@ flowchart TB
         a2["Missing edge cases?"]
         a3["Over-scoped? Should it split?"]
         a4["Better Godot approach?"]
-        a5["Conflicts with existing wiki system pages?"]
+        a5["Conflicts with existing design/systems docs?"]
     end
     subgraph H["👤 Human (approves)"]
         h1["Is it fun / on-vision?"]
@@ -63,11 +63,12 @@ flowchart TB
 | GS201 | REQ ID format `REQ-<AREA>-<NNN>` and unique across the repo | ⛔ | |
 | GS202 | Each REQ has exactly one EARS sentence using a known keyword pattern | ⛔ | |
 | GS203 | Each REQ has ≥ 1 scenario (GIVEN / WHEN / THEN) | ⛔ | |
-| GS204 | In change issues: each REQ carries a delta tag; `MODIFIED`/`REMOVED` IDs exist on a wiki system page | ⛔ | |
+| GS204 | In change issues: each REQ carries a delta tag; `MODIFIED`/`REMOVED` IDs exist in a `design/systems/` doc | ⛔ | |
 | GS205 | Each REQ covered by ≥ 1 verification row | ⛔ | |
 | GS206 | Playtest rows have a measurable `Pass when` (number, ratio or observable event) | ⚠️ | |
 | GS207 | Each REQ covered by ≥ 1 task (after slicing) | ⛔ | |
 | GS208 | `SHALL` used in the requirement, not `should`/`may` | ⚠️ | 🔧 |
+| GS209 | PR mode: a PR that references a REQ with a delta tag also changes the matching `design/systems/*.md` doc, and the doc's text matches the delta (ENG-6). Archive re-runs it across all REQs | ⛔ | |
 
 ### GS3xx: Tuning and numbers
 
@@ -79,7 +80,7 @@ flowchart TB
 | GS304 | Bare numbers with units in prose ("5 tiles", "0.3s") outside tables | ⚠️ | 🔧 extracts to a param stub |
 | GS305 | `gamespec-frames` totals match the tuning seconds at the declared fps | ⛔ | |
 | GS306 | Probability tables sum to 100% (± 0.1) | ⛔ | |
-| GS307 | Constitution numeric pillars hold (telegraph ≥ 0.4 s) | ⛔ | |
+| GS307 | Numeric pillars from `design/vision.md` hold (telegraph ≥ 0.4 s) | ⛔ | |
 
 ### GS4xx: Visuals
 
@@ -134,7 +135,7 @@ All thresholds are configurable in `gamespec.toml`.
 | GS705 | PR mentions ≥ 1 task or REQ of an approved spec (PR mode) | ⚠️ |
 | GS706 | Status field transition is legal and its gates hold (e.g. `approved` ⇒ approval fields set and hash matches) | ⛔ |
 | GS708 | Approver allowed by `[approval]` policy (agents only for configured tiers) | ⛔ |
-| GS709 | Pillars/Systems field options match the wiki pages | ⚠️ 🔧 |
+| GS709 | Pillars/Systems field options match `design/vision.md` and `design/systems/` | ⚠️ 🔧 |
 | GS707 | Pillars and systems referenced exist | ⛔ |
 
 ## Output formats

@@ -1,6 +1,6 @@
 # Example project config for gamespec (proposed format, not yet implemented).
-# This is the only gamespec file in the game's codebase. Specs live in GitHub issues;
-# living docs and images live in the GitHub wiki.
+# Specs live in GitHub issues. Design truth (vision, pillars, living system docs) lives
+# in this repo under design/, next to the code it describes. No wiki.
 version = "0.1"            # gamespec version this repo is pinned to
 
 [game]
@@ -11,8 +11,12 @@ platforms = ["desktop", "deck"]
 
 [github]
 repo = "davidboothe/example-platformer"   # specs are this repo's issues (R4)
-wiki = true                                # living docs + images in davidboothe/example-platformer.wiki.git (R1)
-assets_dir = "_assets"                     # where rendered images go inside the wiki repo
+
+[design]
+vision = "design/vision.md"                # pillars table is parsed from here
+systems_dir = "design/systems"             # one living doc per system, updated in the same PR as the code
+mockup_templates = "design/mockups/templates"
+mockup_branch = "mockups/{issue}"          # temporary per-spec branch; deleted when the spec closes
 
 # Native GitHub data is the truth for metadata (R3). `gamespec init` creates these.
 [github.issue_types]       # one native issue type per family; GitHub's default Task/Bug/Feature are disabled
@@ -27,8 +31,8 @@ name_pattern = "{family} type"     # "Gameplay type", "Art type", …
 [github.fields]            # shared custom fields (pinned to every family)
 tier     = { name = "Tier",        data_type = "single_select", options = ["S", "M", "L"] }
 status   = { name = "Spec status", data_type = "single_select", options = ["draft", "clarifying", "ready", "approved", "in-progress", "verifying", "done", "archived", "rejected"] }
-pillars  = { name = "Pillars",     data_type = "multi_select" }    # options synced from the Constitution wiki page
-systems  = { name = "Systems",     data_type = "multi_select" }    # options synced from System-* wiki pages
+pillars  = { name = "Pillars",     data_type = "multi_select" }    # options synced from design/vision.md
+systems  = { name = "Systems",     data_type = "multi_select" }    # options synced from design/systems/*.md
 approval = { name = "Approval",    data_type = "text" }            # "@user · 2026-12-13 · b3:9f2c…", written by `gamespec approve`
 format   = { name = "Spec format", data_type = "number" }
 

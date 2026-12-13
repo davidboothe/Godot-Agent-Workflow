@@ -39,7 +39,7 @@ flowchart LR
 
 Agents in cloud sandboxes need three things: **a fast install, network access, and stable instructions.**
 
-**Tokens decide what agents can attach.** Uploading images and videos as issue attachments needs a *user* token with push access: your `gh auth` login, a fine-grained PAT, or an agent acting as you (Copilot and Claude agents typically do). Actions' built-in `GITHUB_TOKEN` and most GitHub App installation tokens are refused by the upload endpoint today (cli/cli#14309). In that case gamespec falls back to wiki-hosted images, and videos aren't possible. To get videos from CI, store a bot account's PAT as a secret.
+**Tokens decide what agents can attach.** Uploading images and videos as issue attachments needs a *user* token with push access: your `gh auth` login, a fine-grained PAT, or an agent acting as you (Copilot and Claude agents typically do). Actions' built-in `GITHUB_TOKEN` and most GitHub App installation tokens are refused by the upload endpoint today (cli/cli#14309). That's fine, because **CI never posts media**: it runs checks and tests only. Images and videos come from people and agents working as a user.
 
 ```mermaid
 sequenceDiagram

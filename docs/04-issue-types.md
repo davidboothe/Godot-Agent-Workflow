@@ -123,7 +123,7 @@ Columns: **Tier** = default tier · **Must-have visuals** = what the checker req
 
 | Type | Covers | Tier | Must-have visuals |
 |------|--------|:----:|-------------------|
-| `vision` | Pillars, core loop, audience, one-pager; updates the Constitution wiki page | L | Core-loop `flowchart`, pillar table, reference board |
+| `vision` | Pillars, core loop, audience, one-pager; updates `design/vision.md` in the same PR | L | Core-loop `flowchart`, pillar table, reference board |
 | `brainstorm` | Open-ended ideation; not buildable | — | Idea-card table; `quadrantChart` recommended |
 | `spike` | Time-boxed *can it work?* question | S | Options table with evidence |
 | `prototype` | Throwaway playable: *is it fun?* | M | Playtest result table, core-loop flow, gameplay clip |
@@ -323,8 +323,8 @@ Section 15 (Changelog) appears automatically once a spec is approved.
 | *Concept type*, *Gameplay type*, … *Release type* (12 fields) | single select | its own issue type only | That family's spec types + `epic`, `task`, `chore`, `docs` |
 | *Tier* | single select | all | `S`, `M`, `L` |
 | *Spec status* | single select | all | `draft`, `clarifying`, `ready`, `approved`, `in-progress`, `verifying`, `done`, `archived`, `rejected` |
-| *Pillars* | multi select | all | From the Constitution wiki page |
-| *Systems* | multi select | all | From the `System-*` wiki pages |
+| *Pillars* | multi select | all | From the pillars table in `design/vision.md` |
+| *Systems* | multi select | all | From the files in `design/systems/` |
 | *Approval* | text | all | `@user · 2026-12-13 · b3:9f2c…` (who, when, content hash), written by `gamespec approve` |
 | *Spec format* | number | none (hidden) | `1` |
 | *Priority* (GitHub default) | single select | all | GitHub's default options |

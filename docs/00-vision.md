@@ -47,7 +47,7 @@ flowchart LR
 | P3 | **Strict shape, free content** | Deterministic checks cover structure, IDs, links and drift. Agents choose the design. |
 | P4 | **Games are not CRUD apps** | Feel, tuning numbers, state machines, input, juice, playtest criteria and assets are first-class sections. |
 | P5 | **Right-sized ceremony** | A typo fix doesn't need a state diagram. Tiers (S/M/L) scale the required sections. *(Borrowed from BMAD.)* |
-| P6 | **Specs live in GitHub Issues** | The issue body is the spec. The codebase holds only code plus a small config; images go on a separate assets branch. |
+| P6 | **Specs live in GitHub Issues** | The issue body is the spec. Images and videos are issue attachments. Design truth that changes with code (vision, pillars, system docs) lives in the game repo's `design/` folder. |
 | P7 | **Deltas, then archive** | A change describes what it ADDS, MODIFIES or REMOVES. On merge it folds into living system docs. *(Borrowed from OpenSpec.)* |
 | P8 | **Uncertainty is explicit** | Open questions use a marker. A spec with unresolved markers can't be marked `ready`. *(Borrowed from Spec Kit.)* |
 | P9 | **Traceable** | Requirement IDs flow into tasks, commits, PRs and tests, so "is this done?" is answerable mechanically. |
@@ -78,7 +78,7 @@ The document uses an inverted pyramid. The human-facing summary and visuals come
 
 ## Non-goals (for now)
 
-- Replacing a full Game Design Document. The living wiki pages grow into one over time.
+- Replacing a full Game Design Document. The living `design/systems/` pages grow into one over time.
 - Producing game assets. The spec tracks *which* assets are needed and their status.
 - Locking you to one agent, one IDE or one tracker.
 - Making Node a runtime requirement (see [07 · Tooling](07-tooling-architecture.md)).

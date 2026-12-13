@@ -12,7 +12,7 @@ Native GitHub data: Issue type = QA · QA type = bug · Tier = S · Spec status 
 | **Why** | Breaks REQ-DASH-005; can softlock the player inside geometry |
 | **Player sees** | Player pops through the wall or gets stuck in it |
 | **Size / risk** | S · high (softlock potential) |
-| **Touches** | [Movement](../wiki/System-Movement.md) |
+| **Touches** | [Movement](../repo/design/systems/movement.md) |
 | **Review focus** | ① [Repro](#behavior) ② [Fix scope](#scope) |
 
 ## Scope

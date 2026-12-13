@@ -1,17 +1,17 @@
 # 03 · The Spec Format ("GameSpec")
 
-> **Status:** Exploration draft, updated for decision rounds 1–2 · **Read time:** 10 min · **Next:** [04 · Issue types](04-issue-types.md)
+> **Status:** Exploration draft, updated for decision rounds 1–3 · **Read time:** 10 min · **Next:** [04 · Issue types](04-issue-types.md)
 > **Worked example:** [`examples/issues/42-player-dash.md`](../examples/issues/42-player-dash.md)
 
 ## TL;DR
 
-- **The GitHub issue *is* the spec.** The issue body holds the whole spec. The game's codebase holds only a small `gamespec.toml` config.
+- **The GitHub issue *is* the spec.** The issue body holds the whole spec while it is being designed and built.
 - **Metadata lives in native GitHub fields:** issue type, custom issue fields (the family's spec type, Tier, Spec status, Pillars…), sub-issues and "blocked by" dependencies. The issue body stays pure content.
-- **Living docs live in the GitHub wiki:** a Constitution page and one `System-*` page per game system. Closing a spec merges its deltas there.
+- **Design truth lives in the game repo, not a wiki:** `design/vision.md` (pillars), `design/systems/*.md` (one living doc per system) and engineering rules in `AGENTS.md`. A PR that implements a spec updates the system doc in the same PR, so docs and code can't drift apart and both get reviewed together.
 - **A fixed section order** (15 slots). The issue type and tier decide which slots are required, optional, or omitted.
 - **Inline markers** the tool understands: `REQ-…` IDs, `{tuning_param}` refs, `[?]` open questions, `#42` issue links.
 - **Typed blocks** for game visuals: `gamespec-tuning` (TOML), `gamespec-map`, `gamespec-frames`, `gamespec-scene`, `gamespec-wire`, `gamespec-shapes`.
-- **Images and videos are real issue attachments** (`user-attachments`), uploaded by gamespec the same way `gh --attach` does. CI jobs with only `GITHUB_TOKEN` fall back to wiki-hosted images. See [Images and videos](#images-and-videos).
+- **Images and videos are real issue attachments** (`user-attachments`), uploaded by gamespec the same way `gh --attach` does. CI never posts media; it runs checks and tests. See [Images and videos](#images-and-videos).
 
 ## Where everything lives
 
@@ -22,21 +22,22 @@ flowchart LR
         CH["#42 Player dash<br/>type: Gameplay · Gameplay type: mechanic"]
         T["#43–#48 Tasks<br/>(sub-issues of #42)"]
     end
-    subgraph Wiki["GitHub Wiki (separate git repo)"]
-        CON["Constitution"]
-        SYS["System-Movement"]
-        IMG["_assets/: mockup sources,<br/>CI-fallback images"]
-    end
-    subgraph Code["Game repo: code only"]
+    subgraph Code["Game repo (main)"]
+        AG["AGENTS.md: engineering rules"]
+        CON["design/vision.md: pillars"]
+        SYS["design/systems/movement.md"]
         CFG["gamespec.toml"]
         SRC["Player.cs, scenes, tests"]
+    end
+    subgraph MB["Branch mockups/42 (temporary)"]
+        IMG["hud-mockup.html"]
     end
     BR -->|"gamespec promote"| CH
     CH -->|"gamespec slice"| T
     T -->|"PRs: Closes #44"| SRC
-    CH -->|"gamespec archive<br/>deltas merged"| SYS
+    T -->|"same PR applies deltas"| SYS
     CON -.->|"checked against"| CH
-    IMG -.->|"rendered → attached"| CH
+    IMG -.->|"rendered PNG → attached"| CH
     SRC -.->|"drift checks"| CH
 ```
 
@@ -47,15 +48,16 @@ flowchart LR
 | Family | Native **issue type** (12: Concept, Gameplay, World, Narrative, Art, Audio, UI/UX, Tech, Tools, QA, Platform, Release) | Colored chip everywhere in GitHub |
 | Spec type | One single-select field per family (*Gameplay type*, *Art type*…), pinned to that issue type | 4–12 options each; see [04](04-issue-types.md#fields) |
 | Tier, status | Custom fields **Tier**, **Spec status** (single select) | Editable from the GitHub UI; the Action re-checks on change |
-| Pillars, systems | Custom fields **Pillars**, **Systems** (multi select) | Options synced from the wiki by `gamespec init`/`sync-fields` |
+| Pillars, systems | Custom fields **Pillars**, **Systems** (multi select) | Options synced from `design/vision.md` and `design/systems/` by `gamespec init`/`sync-fields` |
 | Approval | Custom field **Approval** (text: who · when · content hash) | Written by `gamespec approve`, never by hand |
 | Format version | Custom field **Spec format** (number) | For `gamespec migrate` |
 | Tasks | Sub-issues | Native hierarchy, assignable to agents |
 | Dependencies | Native "blocked by" | REST: `issues/{n}/dependencies/blocked_by` |
-| Constitution | Wiki page `Constitution` | R1 |
-| Living system docs | Wiki pages `System-<Name>` | R1 |
-| Rendered images, videos | Issue attachments (`user-attachments`) | See below; wiki `_assets/` only as CI fallback |
-| HTML mockup sources | Wiki repo `_assets/issue-<n>/` | Attachments can't be HTML |
+| Vision, pillars | `design/vision.md` in the game repo | W1; changed by PR, reviewed like code |
+| Engineering rules | `AGENTS.md` in the game repo (`CLAUDE.md` holds `@AGENTS.md`) | Every agent reads it automatically |
+| Living system docs | `design/systems/<name>.md` in the game repo | W2; updated in the same PR as the code (ENG-6, GS209) |
+| Rendered images, videos | Issue attachments (`user-attachments`) | See below. Never committed, never posted by CI |
+| HTML mockup sources | Temporary branch `mockups/<n>`, deleted when the spec closes | W3; reusable templates go in `design/mockups/templates/` |
 | Tool config | `gamespec.toml` in the game repo | The CLI and CI need it next to the code they cross-check |
 
 > **Verified against GitHub's REST API description (Dec 2026):** personal accounts *and* orgs can define issue types (`/user/issue-types`) and custom issue fields (`/user/issue-fields`: text, number, date, single select, multi select). Issues expose `type`, `issue_field_values`, sub-issues and dependencies. Setting field values needs push access. For a public repo, fields should use `visibility = "all"`.
@@ -78,12 +80,12 @@ flowchart LR
 | Route | Images inline | Videos with a player | Works with | Notes |
 |-------|:---:|:---:|-----------|-------|
 | **`user-attachments` upload** (default) | ✅ | ✅ | User tokens with **push access**: your `gh auth` token, a fine-grained PAT, Copilot/Claude agents running as you | The same thing drag-and-drop does. Private-repo uploads are visible only to people with access; public-repo uploads are effectively public |
-| **CI fallback:** wiki repo `_assets/` | ✅ | ❌ (link only) | Actions `GITHUB_TOKEN` | `GITHUB_TOKEN` and most App installation tokens get 404 on the upload endpoint today (open issue cli/cli#14309) |
+| CI | — | — | Actions `GITHUB_TOKEN` | **CI never posts media (Q1).** It runs checks and tests. (`GITHUB_TOKEN` also gets 404 on the upload endpoint today, cli/cli#14309) |
 
 - **Supported types:** png, jpg, gif, webp, svg, mp4, mov, webm. Size limit: 10 MB (free plans), up to 100 MB for video on paid plans. Use H.264 for video.
 - **Videos must come from `user-attachments`.** GitHub strips `<video>` tags pointing anywhere else, and externally hosted videos only show as links. A video URL needs its own paragraph to get a player.
-- **HTML mockup sources** can't be attachments (wrong file type). They go in the wiki repo (`_assets/issue-42/hud-mockup.html`), and the rendered PNGs are attached to the issue.
-- **How gamespec uploads:** it calls the same endpoint gh uses, or shells out to `gh ≥ 2.99` (see [07](07-tooling-architecture.md)). The endpoint isn't in the public REST description, so gamespec keeps the wiki fallback and `gamespec doctor` reports which route will be used.
+- **HTML mockup sources** can't be attachments (wrong file type). They go on a temporary `mockups/42` branch (`hud-mockup.html`), and the rendered PNGs are attached to the issue. When the spec closes, the branch is deleted; anything worth reusing is first copied to `design/mockups/templates/`.
+- **How gamespec uploads:** it calls the same endpoint gh uses, or shells out to `gh ≥ 2.99` (see [07](07-tooling-architecture.md)). The endpoint isn't in the public REST description, so `gamespec doctor` checks that the current token can upload and says so plainly if it can't.
 
 ## No metadata block in the body
 
@@ -178,7 +180,7 @@ Every spec uses the **same headings in the same order**. Tiers and types switch 
 | Tuning ref | `{dash_distance}` | A number defined in the tuning block | must exist in `gamespec-tuning` |
 | Open question | `[?] Can you dash mid-air twice?` | Blocks `ready` | none left at `ready` or later |
 | Issue link | `#40` | Cross-spec reference (native GitHub link) | must resolve to an open or archived spec |
-| Delta tag | `` `ADDED` `` `` `MODIFIED` `` `` `REMOVED` `` | How this rule changes the living wiki page | required on every REQ in a change issue |
+| Delta tag | `` `ADDED` `` `` `MODIFIED` `` `` `REMOVED` `` | How this rule changes the living system doc | required on every REQ in a change issue |
 | Asset ref | `@asset:sfx_dash_whoosh` | Links to the asset table | must exist in the table |
 
 ## Requirements: EARS + scenarios
@@ -352,7 +354,7 @@ stateDiagram-v2
     in_progress --> verifying: all tasks merged
     verifying --> done: auto + playtest pass
     verifying --> in_progress: playtest fails
-    done --> archived: gamespec archive (deltas → wiki), issue closed
+    done --> archived: gamespec archive (system doc verified), issue closed
     approved --> draft: content edited (hash drift)
     draft --> rejected: issue closed as not planned
     rejected --> [*]
@@ -363,9 +365,9 @@ stateDiagram-v2
 
 A GitHub Action re-runs `gamespec check` on every issue edit (`issues: [opened, edited]`), updates the **Spec status** field, and posts or updates one check-result comment. That way the gates work even when someone edits the issue from the GitHub app.
 
-## Constitution
+## Pillars and engineering rules
 
-The **Constitution wiki page** holds the project's non-negotiables. It is short and checked by machine where possible. Example: [`examples/wiki/Constitution.md`](../examples/wiki/Constitution.md).
+The project's non-negotiables live in the game repo, where agents already look. **Pillars** go in [`design/vision.md`](../examples/repo/design/vision.md); **engineering rules** go in [`AGENTS.md`](../examples/repo/AGENTS.md), which Claude (via `CLAUDE.md` → `@AGENTS.md`), Cursor, Codex and Copilot all read. Both are short and checked by machine where possible.
 
 | Key | Pillar | Measurable guard |
 |-----|--------|------------------|

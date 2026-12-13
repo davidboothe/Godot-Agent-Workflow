@@ -16,7 +16,7 @@ Native GitHub data (the truth for metadata, decision R3):
 | **Why** | Pillar *fast-movement*: skilled players cut through levels and slip past attacks |
 | **Player sees** | Afterimage trail, whoosh, a HUD pip that empties and refills |
 | **Size / risk** | M · medium: touches collision, the player state machine and the HUD |
-| **Touches** | [Movement](../wiki/System-Movement.md) · player · hud |
+| **Touches** | [Movement](../repo/design/systems/movement.md) · player · hud |
 | **Review focus** | ① [State machine](#state-machine) ② [Tuning ranges](#tuning) ③ [HUD mockup](#hud) |
 
 ```mermaid
@@ -186,9 +186,9 @@ One pip under the health bar. Full = ready, radial fill while cooling. The secon
 
 | State: ready | State: cooling |
 |---|---|
-| ![HUD ready](../wiki/_assets/issue-42/hud-mockup.ready.png) <!-- gamespec:render src=hud-mockup.html state=ready --> | ![HUD cooling](../wiki/_assets/issue-42/hud-mockup.cooling.png) <!-- gamespec:render src=hud-mockup.html state=cooling --> |
+| ![HUD ready](../mockups-branch/42/hud-mockup.ready.png) <!-- gamespec:render src=hud-mockup.html state=ready --> | ![HUD cooling](../mockups-branch/42/hud-mockup.cooling.png) <!-- gamespec:render src=hud-mockup.html state=cooling --> |
 
-Source: [`hud-mockup.html`](../wiki/_assets/issue-42/hud-mockup.html) (wiki repo). In the real issue, the two PNGs are issue attachments (`github.com/user-attachments/assets/…`), uploaded by `gamespec push`.
+Source: [`hud-mockup.html`](../mockups-branch/42/hud-mockup.html) on the temporary `mockups/42` branch. In the real issue, the two PNGs are issue attachments (`github.com/user-attachments/assets/…`), uploaded by `gamespec push`.
 
 ### Feedback cues
 
