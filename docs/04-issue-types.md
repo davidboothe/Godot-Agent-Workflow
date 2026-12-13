@@ -5,7 +5,7 @@
 ## TL;DR
 
 - **70 issue types** in **10 families**. Each family shares a template; each type adds its own required visuals and tables.
-- The type goes in the spec frontmatter (`type: enemy`) and on the tracker as a label (`type:enemy`). On GitHub it also maps to a native issue type (Feature, Bug or Task) where the org has them.
+- The type goes in the spec's metadata block (`type = "enemy"`) and on the tracker as a label (`type:enemy`). On GitHub it also maps to a native issue type (Feature, Bug or Task) where the org has them.
 - Labels that cut across types (area, platform, priority, agent) are kept separate from the type.
 - Not every type needs a full spec: **S-tier** types (chore, small bug, typo) get a 4-section mini-spec.
 
@@ -135,10 +135,10 @@ Columns: **Tier** = default tier · **GH** = native GitHub issue type it maps to
 
 | Type | What it covers | Godot examples | Tier | GH | Must-have visuals |
 |------|----------------|----------------|:----:|:--:|-------------------|
-| `setup` | Bootstrapping a new game project | Godot version, GDScript vs. C#, renderer (Forward+/Mobile/Compatibility), folder layout, autoloads, base classes, physics layers, InputMap skeleton, `gspec` init | L | Feature | Folder tree, `classDiagram` of base classes, `gspec-scene` for main scene, decision table |
+| `setup` | Bootstrapping a new game project | Godot version, .NET/C# project setup, renderer (Forward+/Mobile/Compatibility), folder layout, autoloads, base classes, physics layers, InputMap skeleton, `gamespec` init | L | Feature | Folder tree, `classDiagram` of base classes, `gamespec-scene` for main scene, decision table |
 | `architecture` | A cross-cutting technical decision (ADR) | State machine pattern, event bus autoload, scene manager, Resource-based data, composition vs. inheritance | M | Feature | Decision table, `classDiagram` or `sequenceDiagram` |
-| `conventions` | Coding and content standards | Naming, typed GDScript, signal naming, folder rules, scene ownership | S | Task | Before/after code table |
-| `pipeline` | CI, build and test automation | GitHub Actions export, GUT/gdUnit4 setup, gdtoolkit lint, `gspec check` in CI, export presets | M | Task | `flowchart` of the pipeline |
+| `conventions` | Coding and content standards | Naming, C# style (nullable, analyzers), signal naming, folder rules, scene ownership | S | Task | Before/after code table |
+| `pipeline` | CI, build and test automation | GitHub Actions export, gdUnit4/GUT setup, `dotnet format` + analyzers, `gamespec check` in CI, export presets | M | Task | `flowchart` of the pipeline |
 | `dependency` | Adding or upgrading an addon or library | Asset Library addon, GDExtension, Dialogic, Phantom Camera, LimboAI | S | Task | Decision table (alternatives), license row |
 | `engine-upgrade` | Moving to a new Godot version | 4.4 → 4.5 deprecations, `.tscn` format changes, C# SDK bumps | M | Task | Risk table, affected-scenes list |
 
@@ -155,24 +155,24 @@ Columns: **Tier** = default tier · **GH** = native GitHub issue type it maps to
 
 | Type | What it covers | Examples | Tier | GH | Must-have visuals |
 |------|----------------|----------|:----:|:--:|-------------------|
-| `mechanic` | A player verb | Dash, wall-jump, parry, grapple, crouch | M | Feature | `stateDiagram`, `gspec-tuning`, cue table; `gspec-frames` if timed |
-| `ability` | Unlockable power or skill on existing mechanics | Double-jump upgrade, fireball spell, passive buff | M | Feature | `gspec-tuning`, cue table, unlock condition |
-| `enemy` | Hostile character behavior and stats | Slime, archer, turret | M | Feature | `stateDiagram`, AI decision `flowchart`, `gspec-tuning`, `gspec-shapes` |
-| `boss` | Multi-phase scripted encounter | Phase transitions, arena, telegraphs | L | Feature | Phase `stateDiagram`, attack `gspec-frames`, arena `gspec-map`, beat chart |
+| `mechanic` | A player verb | Dash, wall-jump, parry, grapple, crouch | M | Feature | `stateDiagram`, `gamespec-tuning`, cue table; `gamespec-frames` if timed |
+| `ability` | Unlockable power or skill on existing mechanics | Double-jump upgrade, fireball spell, passive buff | M | Feature | `gamespec-tuning`, cue table, unlock condition |
+| `enemy` | Hostile character behavior and stats | Slime, archer, turret | M | Feature | `stateDiagram`, AI decision `flowchart`, `gamespec-tuning`, `gamespec-shapes` |
+| `boss` | Multi-phase scripted encounter | Phase transitions, arena, telegraphs | L | Feature | Phase `stateDiagram`, attack `gamespec-frames`, arena `gamespec-map`, beat chart |
 | `npc` | Friendly or neutral characters | Shopkeeper, companion, villager schedules | M | Feature | `stateDiagram`, interaction `flowchart` |
-| `interactable` | World objects with behavior | Doors, levers, chests, hazards, moving platforms, checkpoints | S/M | Feature | `stateDiagram`, `gspec-shapes` |
+| `interactable` | World objects with behavior | Doors, levers, chests, hazards, moving platforms, checkpoints | S/M | Feature | `stateDiagram`, `gamespec-shapes` |
 | `game-mode` | Rules of a mode or a run | Roguelike run structure, time trial, survival waves, permadeath | L | Feature | Mode loop `flowchart`, win/lose `stateDiagram` |
-| `progression` | Unlocks, XP, skill trees, meta-progression | Level-up curve, skill tree, NG+ | M/L | Feature | Unlock graph, `xychart` curve, `gspec-tuning` |
-| `economy` | Currencies, shops, sources and sinks | Coins, crafting materials, shop prices | M/L | Feature | `sankey` of sources/sinks, `gspec-tuning`, `pie` for drop weights |
+| `progression` | Unlocks, XP, skill trees, meta-progression | Level-up curve, skill tree, NG+ | M/L | Feature | Unlock graph, `xychart` curve, `gamespec-tuning` |
+| `economy` | Currencies, shops, sources and sinks | Coins, crafting materials, shop prices | M/L | Feature | `sankey` of sources/sinks, `gamespec-tuning`, `pie` for drop weights |
 
 ### 🗺️ Content: places, things and stories
 
 | Type | What it covers | Examples | Tier | GH | Must-have visuals |
 |------|----------------|----------|:----:|:--:|-------------------|
-| `blockout` | Grey-box geometry and flow, no art | Level 1-1 grey-box, hub layout, combat arena metrics | M | Feature | `gspec-map` or top-down image, metrics table, critical path |
-| `level` | Full content pass on a level | Enemies, pickups, secrets, set dressing, lighting | M/L | Feature | `gspec-map`, beat chart, encounter list |
-| `encounter` | A specific arrangement of challenges | Ambush room, wave 3, platforming gauntlet | S/M | Feature | `gspec-map` with spawns, wave table |
-| `item` | Data entries using existing systems | New sword, potion, key, collectible | S | Feature | Stats row (`gspec-tuning`), icon asset row |
+| `blockout` | Grey-box geometry and flow, no art | Level 1-1 grey-box, hub layout, combat arena metrics | M | Feature | `gamespec-map` or top-down image, metrics table, critical path |
+| `level` | Full content pass on a level | Enemies, pickups, secrets, set dressing, lighting | M/L | Feature | `gamespec-map`, beat chart, encounter list |
+| `encounter` | A specific arrangement of challenges | Ambush room, wave 3, platforming gauntlet | S/M | Feature | `gamespec-map` with spawns, wave table |
+| `item` | Data entries using existing systems | New sword, potion, key, collectible | S | Feature | Stats row (`gamespec-tuning`), icon asset row |
 | `narrative` | Story beats and dialogue | Intro dialogue, lore entries, barks | M | Feature | Dialogue `flowchart`, localization key table |
 | `quest` | Objectives with state | Fetch quest, multi-step questline | M | Feature | Quest `stateDiagram`, dependency graph |
 | `tutorial` | Teaching the player | First-time dash prompt, onboarding level | M | Feature | Teaching beat chart, prompt mockup |
@@ -182,10 +182,10 @@ Columns: **Tier** = default tier · **GH** = native GitHub issue type it maps to
 
 | Type | What it covers | Examples | Tier | GH | Must-have visuals |
 |------|----------------|----------|:----:|:--:|-------------------|
-| `ui-screen` | One menu or screen | Pause menu, inventory, shop, game over | M | Feature | `gspec-wire` or mockup PNG, element-state table, focus order |
+| `ui-screen` | One menu or screen | Pause menu, inventory, shop, game over | M | Feature | `gamespec-wire` or mockup PNG, element-state table, focus order |
 | `hud` | In-game overlay elements | Health bar, cooldown pips, minimap, damage numbers | M | Feature | Mockup PNG over a gameplay screenshot, state table |
 | `ui-flow` | Navigation across screens | Title → Save select → Game; pause stack | M | Feature | Navigation `flowchart` (each screen has a back edge) |
-| `settings` | Options and persistence | Volume, resolution, rebinding, language | M | Feature | `gspec-wire`, settings table (key, type, default, persisted) |
+| `settings` | Options and persistence | Volume, resolution, rebinding, language | M | Feature | `gamespec-wire`, settings table (key, type, default, persisted) |
 | `input` | Controls, devices, rebinding | Gamepad support, touch controls, input buffering | M | Feature | Input table, device diagram |
 | `accessibility` | Reach and comfort | Colorblind modes, subtitles, hold-to-toggle, assist mode | M | Feature | Option table, before/after mockups |
 | `localization` | Languages and text | String extraction, CSV/PO, font fallback, RTL | M | Feature | Key table, text-overflow mockup |
@@ -195,12 +195,12 @@ Columns: **Tier** = default tier · **GH** = native GitHub issue type it maps to
 | Type | What it covers | Examples | Tier | GH | Must-have visuals |
 |------|----------------|----------|:----:|:--:|-------------------|
 | `art-asset` | Sprites, models, tilesets and their integration | New tileset, character sprite sheet, import settings | S/M | Task | Asset table, reference board |
-| `animation` | Animation sets and state blending | AnimationTree, blend spaces, sprite frame sets | M | Feature | Animation `stateDiagram`, `gspec-frames` |
+| `animation` | Animation sets and state blending | AnimationTree, blend spaces, sprite frame sets | M | Feature | Animation `stateDiagram`, `gamespec-frames` |
 | `vfx` | Particles and shaders | Dash afterimage, hit sparks, water shader | S/M | Feature | Reference board, cue table |
 | `audio` | Sound effects and buses | SFX set, footsteps by surface, bus layout | S/M | Feature | Cue table, bus `flowchart` |
 | `music` | Music and adaptive scoring | Combat layers, stingers, crossfades | M | Feature | Music `stateDiagram` |
-| `game-feel` | Juice and polish pass | Hitstop, screen shake, squash/stretch, coyote time | S/M | Feature | Cue table, `gspec-tuning`, before/after GIF |
-| `camera` | Framing and follow | Look-ahead, dead zone, room locks, shake | M | Feature | Camera zones diagram, `gspec-tuning` |
+| `game-feel` | Juice and polish pass | Hitstop, screen shake, squash/stretch, coyote time | S/M | Feature | Cue table, `gamespec-tuning`, before/after GIF |
+| `camera` | Framing and follow | Look-ahead, dead zone, room locks, shake | M | Feature | Camera zones diagram, `gamespec-tuning` |
 | `lighting` | Lighting and environment | 2D lights, day/night, fog, WorldEnvironment | S/M | Feature | Reference board, before/after |
 
 ### ⚙️ Systems & Tech: runtime and engineering
@@ -211,11 +211,11 @@ Columns: **Tier** = default tier · **GH** = native GitHub issue type it maps to
 | `save` | Persistence and migration | Save slots, autosave, versioned migration | M/L | Feature | Save-data `erDiagram`, save/load `sequenceDiagram` |
 | `networking` | Multiplayer | Authority model, MultiplayerSynchronizer, lobby | L | Feature | Authority table, `sequenceDiagram` |
 | `ai-system` | Shared AI frameworks | Behavior trees, navigation, perception, utility AI | L | Feature | `classDiagram`, decision `flowchart` |
-| `physics` | Collision layers, custom physics | Layer matrix, slopes, moving platforms, Jolt | M | Feature | Layer matrix, `gspec-shapes` |
+| `physics` | Collision layers, custom physics | Layer matrix, slopes, moving platforms, Jolt | M | Feature | Layer matrix, `gamespec-shapes` |
 | `performance` | Optimization work | Draw calls, pooling, MultiMesh, threading | M | Task | Budget table (before/after), profiler capture |
-| `refactor` | Tech debt with no behavior change | Split god-node, typed GDScript pass | M | Task | Before/after `classDiagram` or `gspec-scene` |
-| `tooling` | Editor plugins, debug and cheat tools | Level-select cheat menu, `@tool` scripts, debug overlay | M | Task | `gspec-wire` for tool UI |
-| `test` | Test coverage or harness | GUT suites, scene runners, input replay tests | S/M | Task | Coverage table (REQ → test) |
+| `refactor` | Tech debt with no behavior change | Split god-node, nullable-reference pass | M | Task | Before/after `classDiagram` or `gamespec-scene` |
+| `tooling` | Editor plugins, debug and cheat tools | Level-select cheat menu, `@tool` scripts, debug overlay | M | Task | `gamespec-wire` for tool UI |
+| `test` | Test coverage or harness | gdUnit4/GUT suites, scene runners, input replay tests | S/M | Task | Coverage table (REQ → test) |
 | `telemetry` | Analytics events for balancing | Death heatmaps, funnel events | M | Feature | Event table (name, payload, when) |
 
 ### 🚀 Platform & Release: shipping
@@ -236,7 +236,7 @@ Columns: **Tier** = default tier · **GH** = native GitHub issue type it maps to
 | `bug` | Behavior differs from spec or expectation | S | Bug | Repro steps, expected vs. actual, environment (Godot version, OS, build), REQ link if any |
 | `crash` | Hard crash, freeze or hang | S | Bug | Repro, log/stack trace, frequency |
 | `regression` | Used to work; a known change broke it | S | Bug | Last good build/commit, suspected change, test that should have caught it |
-| `softlock` | Player can't progress | S | Bug | Repro, `gspec-map` location, state at the time |
+| `softlock` | Player can't progress | S | Bug | Repro, `gamespec-map` location, state at the time |
 | `exploit` | Sequence break, cheese, dupe | S | Bug | Repro, intended vs. actual path, decision (fix / keep / embrace) |
 | `balance` | Numbers feel wrong; no logic change | S | Task | Tuning diff (old → new), evidence (playtest/telemetry) |
 | `playtest-finding` | Observation from a playtest | S | Task | Observation, severity, session link; triaged into another type |
@@ -247,7 +247,7 @@ Columns: **Tier** = default tier · **GH** = native GitHub issue type it maps to
 | Type | What it covers | Tier | GH | Notes |
 |------|----------------|:----:|:--:|-------|
 | `epic` | Container for related specs | L | Feature | Child spec list + overall goal; uses GitHub sub-issues |
-| `task` | A slice generated from a spec's Tasks table | — | Task | **Never authored directly**; created by `gspec slice` and linked to its REQs |
+| `task` | A slice generated from a spec's Tasks table | — | Task | **Never authored directly**; created by `gamespec slice` and linked to its REQs |
 | `chore` | Trivial maintenance | S | Task | Title + one-line why + done-when |
 | `docs` | Documentation only | S | Task | What doc, for whom |
 
@@ -279,8 +279,8 @@ Section 15 (Changelog) appears automatically once a spec is approved.
 |--------|-------------------|---------|
 | `type:` | one per issue (above) | Template selection |
 | `tier:` | `S`, `M`, `L` | Ceremony level |
-| `status:` | `draft`, `clarifying`, `ready`, `approved`, `in-progress`, `verifying`, `done` | Mirrors frontmatter (sync is one-way: spec → label) |
-| `area:` | `player`, `combat`, `world-1`, `ui`, `audio`… | Ownership / filtering; from `gspec.toml` |
+| `status:` | `draft`, `clarifying`, `ready`, `approved`, `in-progress`, `verifying`, `done` | Mirrors the metadata block (written by the tool) |
+| `area:` | `player`, `combat`, `world-1`, `ui`, `audio`… | Ownership / filtering; from `gamespec.toml` |
 | `platform:` | `desktop`, `web`, `mobile`, `deck`, `console` | Platform-specific work |
 | `priority:` | `p0`–`p3` | Ordering |
 | `agent:` | `claude`, `cursor`, `codex`, `human` | Who is executing (and to compare later) |

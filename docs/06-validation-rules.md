@@ -13,9 +13,9 @@
 
 ```mermaid
 flowchart TB
-    subgraph D["⚙️ Deterministic (gspec, blocks)"]
+    subgraph D["⚙️ Deterministic (gamespec, blocks)"]
         d1["Structure: sections, order, headings"]
-        d2["Schema: frontmatter, tables, typed blocks"]
+        d2["Schema: metadata block, tables, typed blocks"]
         d3["References: REQ, {param}, GS-ids, assets, files"]
         d4["Consistency: frames ↔ seconds, ranges, weights = 100%"]
         d5["Drift: spec ↔ Godot project ↔ approval hash"]
@@ -26,7 +26,7 @@ flowchart TB
         a2["Missing edge cases?"]
         a3["Over-scoped? Should it split?"]
         a4["Better Godot approach?"]
-        a5["Conflicts with existing systems/?"]
+        a5["Conflicts with existing system issues?"]
     end
     subgraph H["👤 Human (approves)"]
         h1["Is it fun / on-vision?"]
@@ -44,7 +44,7 @@ flowchart TB
 
 | ID | Rule | Sev | Fix |
 |----|------|:---:|:---:|
-| GS101 | Frontmatter present and valid against the schema version | ⛔ | |
+| GS101 | Metadata block present, valid TOML, valid against the schema version | ⛔ | |
 | GS102 | Required sections for `type` × `tier` present | ⛔ | 🔧 inserts stub |
 | GS103 | Sections in canonical order | ⛔ | 🔧 reorders |
 | GS104 | Heading text exactly matches canonical names | ⛔ | 🔧 |
@@ -53,6 +53,8 @@ flowchart TB
 | GS107 | TL;DR card has all fixed fields, and `Review focus` points at visuals that exist | ⛔ | |
 | GS108 | Agent Notes wrapped in `<details>` | ⚠️ | 🔧 |
 | GS109 | Tier suggests a bump (> 8 REQs, > 3 systems, > 6 tasks at S/M) | 💡 | |
+| GS110 | Issue body size: warn at 50,000 characters, error at 60,000 (GitHub's limit is 65,536) | ⚠️ / ⛔ | |
+| GS111 | Issue title ≤ 60 characters | ⚠️ | |
 
 ### GS2xx: Requirements and verification
 
@@ -61,7 +63,7 @@ flowchart TB
 | GS201 | REQ ID format `REQ-<AREA>-<NNN>` and unique across the repo | ⛔ | |
 | GS202 | Each REQ has exactly one EARS sentence using a known keyword pattern | ⛔ | |
 | GS203 | Each REQ has ≥ 1 scenario (GIVEN / WHEN / THEN) | ⛔ | |
-| GS204 | In `changes/`: each REQ carries a delta tag; `MODIFIED`/`REMOVED` IDs exist in `systems/` | ⛔ | |
+| GS204 | In change issues: each REQ carries a delta tag; `MODIFIED`/`REMOVED` IDs exist in a system issue | ⛔ | |
 | GS205 | Each REQ covered by ≥ 1 verification row | ⛔ | |
 | GS206 | Playtest rows have a measurable `Pass when` (number, ratio or observable event) | ⚠️ | |
 | GS207 | Each REQ covered by ≥ 1 task (after slicing) | ⛔ | |
@@ -71,11 +73,11 @@ flowchart TB
 
 | ID | Rule | Sev | Fix |
 |----|------|:---:|:---:|
-| GS301 | Every `{param}` reference defined in `gspec-tuning` | ⛔ | |
+| GS301 | Every `{param}` reference defined in `gamespec-tuning` | ⛔ | |
 | GS302 | `min ≤ default ≤ max`; unit from the allow-list | ⛔ | |
 | GS303 | Declared constraints hold (`iframe_window ≤ dash_duration`) | ⛔ | |
 | GS304 | Bare numbers with units in prose ("5 tiles", "0.3s") outside tables | ⚠️ | 🔧 extracts to a param stub |
-| GS305 | `gspec-frames` totals match the tuning seconds at the declared fps | ⛔ | |
+| GS305 | `gamespec-frames` totals match the tuning seconds at the declared fps | ⛔ | |
 | GS306 | Probability tables sum to 100% (± 0.1) | ⛔ | |
 | GS307 | Constitution numeric pillars hold (telegraph ≥ 0.4 s) | ⛔ | |
 
@@ -86,8 +88,8 @@ flowchart TB
 | GS401 | Required visuals for the type present (see the [04 matrix](04-issue-types.md)) | ⛔ | |
 | GS402 | Mermaid block parses (validated during render) | ⛔ | |
 | GS403 | State names in `stateDiagram` match the states named in REQ `WHILE` clauses | ⚠️ | |
-| GS404 | `gspec-map` legend covers all glyphs; rows equal width | ⛔ | |
-| GS405 | Rendered assets are fresh (source hash matches the asset sidecar) | ⛔ | 🔧 re-render |
+| GS404 | `gamespec-map` legend covers all glyphs; rows equal width | ⛔ | |
+| GS405 | Rendered images are fresh (source hash matches the sidecar on the `gamespec-assets` branch) | ⛔ | 🔧 re-render |
 | GS406 | Image links resolve; alt text present | ⛔ | |
 | GS407 | UI-flow graph: every screen reachable and has a back/exit edge | ⚠️ | |
 | GS408 | Dialogue/quest graph has no dead ends (except marked terminals) | ⚠️ | |
@@ -104,16 +106,16 @@ flowchart TB
 | GS505 | TL;DR `What` ≤ 20 words | 20 | ⛔ |
 | GS506 | Estimated human read time (excluding Agent Notes) ≤ budget for tier | S 2 · M 5 · L 10 min | ⚠️ |
 
-All thresholds are configurable in `gspec.toml`.
+All thresholds are configurable in `gamespec.toml`.
 
 ### GS6xx: Godot project cross-checks
 
 | ID | Rule | Sev |
 |----|------|:---:|
 | GS601 | Input actions in the Input table exist in `project.godot` `[input]` (or are `+new` in Tasks) | ⚠️ before build, ⛔ at verify |
-| GS602 | `export:` targets in tuning match `@export var` in `.gd` / `[Export]` in `.cs`, and defaults agree (**drift**) | ⚠️ / ⛔ at verify |
-| GS603 | `gspec-scene` node classes are valid for the pinned Godot version | ⛔ |
-| GS604 | `gspec-scene` matches the real `.tscn` at verify time (ignoring `+new` before build) | ⚠️ |
+| GS602 | `export:` targets in tuning match `[Export]` properties in `.cs` (and `@export` in any `.gd` tool scripts), and defaults agree (**drift**) | ⚠️ / ⛔ at verify |
+| GS603 | `gamespec-scene` node classes are valid for the pinned Godot version | ⛔ |
+| GS604 | `gamespec-scene` matches the real `.tscn` at verify time (ignoring `+new` before build) | ⚠️ |
 | GS605 | Physics layer names exist in `project.godot` `[layer_names]` | ⚠️ |
 | GS606 | Paths in the asset table exist when state = `final` | ⛔ at verify |
 | GS607 | Autoloads referenced in Technical Approach exist | ⚠️ |
@@ -127,15 +129,15 @@ All thresholds are configurable in `gspec.toml`.
 | GS703 | Status transition is legal (see the lifecycle diagram) | ⛔ |
 | GS704 | `depends_on` specs exist and aren't `rejected` | ⛔ |
 | GS705 | PR mentions ≥ 1 task or REQ of an approved spec (PR mode) | ⚠️ |
-| GS706 | Tracker block not hand-edited since the last sync | ⚠️ |
+| GS706 | Mirrored labels/fields match the metadata block | ⚠️ 🔧 |
 | GS707 | Pillars and systems referenced exist | ⛔ |
 
 ## Output formats
 
 ```text
-$ gspec check changes/0042-player-dash
-changes/0042-player-dash/spec.md
-  ⛔ GS301 line 88  {iframe} is not defined in gspec-tuning (did you mean {iframe_window}?)
+$ gamespec check 42
+#42 Player dash
+  ⛔ GS301 line 88  {iframe} is not defined in gamespec-tuning (did you mean {iframe_window}?)
   ⛔ GS401 —        type=mechanic requires a feedback cue table in "Presentation"
   ⚠️ GS501 line 23  paragraph is 112 words (max 80): consider a table or list
   💡 GS109 —        9 REQs at tier M; consider tier L or splitting
@@ -144,8 +146,8 @@ changes/0042-player-dash/spec.md
 ```
 
 ```json
-{"file":"changes/0042-player-dash/spec.md","rule":"GS301","severity":"error",
- "line":88,"col":14,"message":"{iframe} is not defined in gspec-tuning",
+{"issue":42,"rule":"GS301","severity":"error",
+ "line":88,"col":14,"message":"{iframe} is not defined in gamespec-tuning",
  "suggestion":{"replace":"{iframe_window}"},"docs":"https://…/rules/GS301"}
 ```
 

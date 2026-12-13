@@ -31,7 +31,7 @@ flowchart LR
 | **Rules** | EARS requirements with IDs (`REQ-DASH-003`) | Precise, testable, machine-checkable | All buildable types |
 | **State machine** | Player/enemy/UI states, transitions, guards | Most game bugs are state bugs | Mechanic, enemy, UI flow, boss |
 | **Timing / frame data** | Startup, active, recovery, cooldown, input buffer, coyote time | Feel lives in milliseconds | Combat, movement, abilities |
-| **Tuning parameters** | Name, unit, default, min, max, owner (designer/code), `@export` mapping | Numbers change constantly; they must be visible and tweakable | Mechanic, enemy, economy, camera |
+| **Tuning parameters** | Name, unit, default, min, max, owner (designer/code), `[Export]` mapping | Numbers change constantly; they must be visible and tweakable | Mechanic, enemy, economy, camera |
 | **Input** | Actions, default bindings (KB/M, gamepad, touch), buffering, rebinding | Controller parity and rebinding are easy to forget | Mechanic, UI, controls |
 | **Space** | Level layout, encounter placement, metrics (jump height vs. gap width) | Level geometry must match mechanic metrics | Blockout, level, encounter |
 | **Camera** | Framing, follow rules, dead zones, shake | Camera is half of feel | Mechanic, level, camera |
@@ -49,12 +49,12 @@ flowchart LR
 | **Multiplayer** | Authority, sync, prediction, what replicates | Changes everything if added late | Networking |
 | **Telemetry** | Events to log for balancing | "Is it fun?" needs data later | Economy, progression, balance |
 | **Risks & open questions** | `[?]` markers, assumptions, spikes needed | Uncertainty made explicit | All |
-| **Verification** | Given/When/Then scenarios, automated tests (GUT/gdUnit4), playtest script with pass criteria | Code tests ≠ fun; both are needed | All buildable types |
+| **Verification** | Given/When/Then scenarios, automated tests (gdUnit4 / GUT), playtest script with pass criteria | Code tests ≠ fun; both are needed | All buildable types |
 | **Agent notes** | Files to touch, nodes, signals, ordering, gotchas | Dense detail kept out of the human's way | All buildable types |
 
 ## Visual aid catalog
 
-Legend: **GH** = renders natively in GitHub markdown. **gspec** = rendered by the CLI into SVG/PNG. **✓check** = deterministic validation possible.
+Legend: **GH** = renders natively in GitHub markdown. **gamespec** = rendered by the CLI into SVG/PNG. **✓check** = deterministic validation possible.
 
 | # | Visual | Best for | Format | GH | ✓check |
 |---|--------|----------|--------|:--:|:------:|
@@ -62,15 +62,15 @@ Legend: **GH** = renders natively in GitHub markdown. **gspec** = rendered by th
 | V2 | **State diagram** | Player/enemy/UI/game states | Mermaid `stateDiagram-v2` | ✅ | ✓ parses; states match transition table |
 | V3 | **Flowchart** | Decision logic, AI, game rules, input handling | Mermaid `flowchart` | ✅ | ✓ parses |
 | V4 | **Sequence diagram** | Signals between nodes, network messages, save flow | Mermaid `sequenceDiagram` | ✅ | ✓ participants exist in scene tree |
-| V5 | **Scene tree** | Godot node hierarchy | ` ```gspec-scene ` indented tree → SVG; also plain text | ✅ (text) | ✓ node types valid Godot classes; diff vs. `.tscn` |
+| V5 | **Scene tree** | Godot node hierarchy | ` ```gamespec-scene ` indented tree → SVG; also plain text | ✅ (text) | ✓ node types valid Godot classes; diff vs. `.tscn` |
 | V6 | **Class / module diagram** | Base classes, autoloads, architecture | Mermaid `classDiagram` | ✅ | ✓ parses |
-| V7 | **Level layout / tilemap** | Blockouts, test rooms, encounter placement | ` ```gspec-map ` ASCII grid + legend → SVG | ✅ (text) | ✓ legend complete, metrics (gap ≤ jump range) |
+| V7 | **Level layout / tilemap** | Blockouts, test rooms, encounter placement | ` ```gamespec-map ` ASCII grid + legend → SVG | ✅ (text) | ✓ legend complete, metrics (gap ≤ jump range) |
 | V8 | **Top-down zone map** | World/level connectivity, metroidvania gating | Mermaid `flowchart` or `block-beta` | ✅ | ✓ every gate has a key |
-| V9 | **Low-fi wireframe** | UI layout, quick review | ` ```gspec-wire ` box DSL → SVG | ✅ (text) | ✓ every element has a state list |
+| V9 | **Low-fi wireframe** | UI layout, quick review | ` ```gamespec-wire ` box DSL → SVG | ✅ (text) | ✓ every element has a state list |
 | V10 | **Hi-fi UI mockup** | HUD, menus, final look | HTML/CSS file → PNG screenshot (headless Chromium) | ✅ (PNG) | ✓ screenshot up to date (hash) |
 | V11 | **UI navigation graph** | Menu flow, focus order for gamepad | Mermaid `flowchart` | ✅ | ✓ every screen reachable + has back |
-| V12 | **Frame-data timeline** | Attacks, dashes, animations, i-frames | ` ```gspec-frames ` → SVG bar; or Mermaid `gantt` | ✅ | ✓ phases sum to total; matches tuning |
-| V13 | **Tuning table** | All numbers | ` ```gspec-tuning ` (YAML/TOML) → table | ✅ | ✓ default within min/max; drift vs. `@export` |
+| V12 | **Frame-data timeline** | Attacks, dashes, animations, i-frames | ` ```gamespec-frames ` → SVG bar; or Mermaid `gantt` | ✅ | ✓ phases sum to total; matches tuning |
+| V13 | **Tuning table** | All numbers | ` ```gamespec-tuning ` (YAML/TOML) → table | ✅ | ✓ default within min/max; drift vs. `[Export]` |
 | V14 | **Tuning curve** | Damage scaling, XP curves, difficulty ramps | Mermaid `xychart-beta` | ✅ | ✓ matches formula if given |
 | V15 | **Player journey / beat chart** | Emotional pacing of a level or feature | Mermaid `journey` or `xychart-beta` (intensity over time) | ✅ | — |
 | V16 | **Economy flow** | Sources and sinks of currency/resources | Mermaid `sankey-beta` | ✅ | ✓ sources/sinks balance |
@@ -81,7 +81,7 @@ Legend: **GH** = renders natively in GitHub markdown. **gspec** = rendered by th
 | V21 | **Idea / priority quadrant** | Brainstorm: fun vs. cost | Mermaid `quadrantChart` / `mindmap` | ✅ | — |
 | V22 | **Before / after media** | Bugs, polish, regressions | PNG/GIF/MP4 links | ✅ | ✓ files exist |
 | V23 | **Reference board** | Art direction, feel references | Image grid + "what to take from each" | ✅ | — |
-| V24 | **Hitbox / collision diagram** | Hurtboxes, layers, masks | ` ```gspec-shapes ` → SVG; plus layer matrix table | ✅ (text) | ✓ layers named in `project.godot` |
+| V24 | **Hitbox / collision diagram** | Hurtboxes, layers, masks | ` ```gamespec-shapes ` → SVG; plus layer matrix table | ✅ (text) | ✓ layers named in `project.godot` |
 
 ### Rendering strategy at a glance
 
@@ -92,20 +92,20 @@ flowchart LR
         T["Tables"]
         I["Images / GIFs"]
     end
-    subgraph Rendered["Rendered by gspec (Rust)"]
-        G1["gspec-map"] --> SVG1["SVG"]
-        G2["gspec-wire"] --> SVG2["SVG"]
-        G3["gspec-frames"] --> SVG3["SVG"]
-        G4["gspec-scene"] --> SVG4["SVG"]
+    subgraph Rendered["Rendered by gamespec (Rust)"]
+        G1["gamespec-map"] --> SVG1["SVG"]
+        G2["gamespec-wire"] --> SVG2["SVG"]
+        G3["gamespec-frames"] --> SVG3["SVG"]
+        G4["gamespec-scene"] --> SVG4["SVG"]
         H["mockup.html"] -->|"headless Chromium<br/>(driven from Rust)"| PNG["PNG"]
     end
-    Rendered -->|"committed next to spec,<br/>linked from markdown"| Native
+    Rendered -->|"pushed to gamespec-assets branch,<br/>linked from the issue"| Native
 ```
 
 Rule of thumb:
 - **Mermaid first.** GitHub renders it, agents write it well, and it diffs cleanly.
-- **`gspec-*` blocks** for game-specific visuals Mermaid can't express (tile maps, frame data, wireframes). Their source is readable text, so they still mean something on GitHub before rendering.
-- **HTML mockups** only for hi-fi UI. The PNG is committed so the issue shows it without a build.
+- **`gamespec-*` blocks** for game-specific visuals Mermaid can't express (tile maps, frame data, wireframes). Their source is readable text, so they still mean something on GitHub before rendering.
+- **HTML mockups** only for hi-fi UI. The PNG goes on the assets branch, so the issue shows it without a build.
 
 ## Minimum visuals by type (preview)
 
@@ -124,7 +124,7 @@ The full matrix is in [04 · Issue types](04-issue-types.md). A taste:
 
 | Anti-pattern | Detected by | Fix |
 |--------------|-------------|-----|
-| Paragraph > ~80 words | `gspec check` (prose rule) | Split it, or turn it into a table or list |
+| Paragraph > ~80 words | `gamespec check` (prose rule) | Split it, or turn it into a table or list |
 | Section with no visual where one is required | Required-visual rule | Add the diagram |
 | "Feels good" as acceptance criterion | Playtest rule: criteria need an observable threshold | "8/10 testers complete the gap on first or second try" |
 | Magic numbers in prose ("dash ~5 tiles") | Tuning rule: numbers with units must reference a tuning param | Move them to the tuning table and reference `{dash_distance}` |

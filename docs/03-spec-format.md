@@ -1,71 +1,124 @@
 # 03 · The Spec Format ("GameSpec")
 
-> **Status:** Exploration draft · **Read time:** 10 min · **Next:** [04 · Issue types](04-issue-types.md)
-> **Worked example:** [`examples/gamespec/changes/0042-player-dash/spec.md`](../examples/gamespec/changes/0042-player-dash/spec.md)
+> **Status:** Exploration draft, updated for decisions D1–D10 · **Read time:** 10 min · **Next:** [04 · Issue types](04-issue-types.md)
+> **Worked example:** [`examples/issues/42-player-dash.md`](../examples/issues/42-player-dash.md)
 
 ## TL;DR
 
-- **One markdown file per change** (`spec.md`) plus an `assets/` folder. YAML frontmatter is for machines; fixed sections are for humans.
+- **The GitHub issue *is* the spec.** The issue body holds the whole spec, and nothing spec-related lives in the game's codebase except a small `gamespec.toml` config.
+- **The issue number is the ID** (`#42`). A collapsed **TOML metadata block** sits at the top of the body; fixed sections follow for humans.
 - **A fixed section order** (15 slots). The issue type and tier decide which slots are required, optional, or omitted.
-- **Four inline markers** the tool understands: `REQ-…` IDs, `{tuning_param}` refs, `[?]` open questions, `GS-0042` spec links.
-- **Typed blocks** for game visuals: `gspec-tuning`, `gspec-map`, `gspec-frames`, `gspec-scene`, `gspec-wire`, `gspec-shapes`.
-- **Living docs + changes**: `systems/` describes the game as it is; `changes/` holds proposals as deltas; archiving merges them.
+- **Inline markers** the tool understands: `REQ-…` IDs, `{tuning_param}` refs, `[?]` open questions, `#42` issue links.
+- **Typed blocks** for game visuals: `gamespec-tuning`, `gamespec-map`, `gamespec-frames`, `gamespec-scene`, `gamespec-wire`, `gamespec-shapes`.
+- **Images live on a `gamespec-assets` branch**, which never merges into the code, and are linked from the issue (see [why not attachments](#images)).
+- **Living docs are pinned issues:** a *constitution* issue and one *system* issue per game system. Closed change issues merge their deltas into them.
 
-## Repository layout
-
-```text
-gamespec/
-├── gspec.toml              # project config: id prefix, Godot version, language, platforms, rule overrides
-├── constitution.md         # pillars + engineering rules every spec is checked against
-├── systems/                # 📚 living truth, one file per system
-│   ├── movement.md
-│   ├── combat.md
-│   └── enemies/slime.md
-├── brainstorm/             # 🧠 loose idea docs; frontmatter only is validated
-│   └── 2026-12-13-enemy-ideas.md
-├── changes/                # 📐 in-flight specs
-│   └── 0042-player-dash/
-│       ├── spec.md
-│       └── assets/
-│           ├── hud-mockup.html
-│           ├── hud-mockup.png     # generated, committed
-│           └── test-room.svg      # generated, committed
-└── archive/                # ✅ merged changes, kept for history
-    └── 2026-12-20-0042-player-dash/
-```
+## Where everything lives
 
 ```mermaid
 flowchart LR
-    BR["brainstorm/*.md"] -->|"gspec promote"| CH["changes/NNNN-slug/spec.md"]
-    CH -->|"gspec archive<br/>(after merge)"| AR["archive/"]
-    CH -->|"deltas merged"| SY["systems/*.md"]
-    SY -->|"read as context<br/>for next change"| CH
-    CO["constitution.md"] -.->|"checked against"| CH
+    subgraph Issues["GitHub Issues: all specs"]
+        CON["📌 #1 Constitution<br/>kind:constitution"]
+        SYS["📌 #12 System: Movement<br/>kind:system"]
+        BR["#37 Brainstorm<br/>kind:brainstorm"]
+        CH["#42 Player dash<br/>type:mechanic"]
+        T["#43–#48 Tasks<br/>(sub-issues of #42)"]
+    end
+    subgraph Branch["gamespec-assets branch (orphan)"]
+        IMG["issue-42/hud-mockup.ready.png<br/>issue-42/states.svg"]
+    end
+    subgraph Code["main branch: the game"]
+        CFG["gamespec.toml"]
+        SRC["Player.cs, scenes, tests"]
+    end
+    BR -->|"gamespec promote"| CH
+    CH -->|"gamespec slice"| T
+    T -->|"PRs"| SRC
+    CH -->|"gamespec archive (on close)<br/>deltas merged"| SYS
+    CON -.->|"checked against"| CH
+    IMG -.->|"linked by commit URL"| CH
+    SRC -.->|"drift checks"| CH
 ```
 
-## Frontmatter
+| Thing | Lives in | Why |
+|-------|----------|-----|
+| Spec (change) | Issue body | Your decision: specs belong in GitHub, not the codebase |
+| Spec ID | Issue number | No second numbering scheme |
+| Type, tier, status | Metadata block, mirrored to labels | The block is the truth; labels make filtering and boards work |
+| Tasks | Sub-issues | Native GitHub hierarchy, assignable to agents |
+| Dependencies | Metadata `depends_on`, mirrored to GitHub "blocked by" | Visible in the GitHub UI |
+| Constitution | One pinned issue (`kind:constitution`) | Reviewable and commentable like any spec |
+| Living system docs | One pinned issue per system (`kind:system`) | Same tooling as specs; Mermaid renders |
+| Images | `gamespec-assets` orphan branch | Stays out of the codebase; stable URLs (see below) |
+| Tool config | `gamespec.toml` in the game repo | The CLI and CI need it next to the code it cross-checks |
+| History and change control | Issue edit history + approval hash in the metadata | GitHub already records every body edit |
 
-```yaml
----
-gspec: 1                     # format version (required)
-id: GS-0042                  # unique, prefix from gspec.toml (required)
-title: Player dash           # ≤ 60 chars (required)
-type: mechanic               # one of the issue types (required)
-tier: M                      # S | M | L (required)
-status: draft                # see lifecycle below (required)
-pillars: [fast-movement]     # must exist in constitution.md
-systems: [movement, player]  # living docs this change touches
-depends_on: [GS-0040]
-tracker:
-  github: 42                 # issue number; filled in by `gspec sync`
-approval:                    # written by `gspec approve`, never by hand
-  by: null
-  at: null
-  hash: null                 # content hash; later edits are flagged as drift
----
+### Size limit
+
+A GitHub issue body holds at most **65,536 characters**. The full dash example is about 15,000. Rule GS110 warns at 50,000 and errors at 60,000. The fix is always to **split**: an L-tier spec becomes an `epic` whose children are separate specs.
+
+### Images
+
+**Why not GitHub attachments?** GitHub's REST API has no endpoint for uploading issue attachments; drag-and-drop only works in the web UI. An agent or CI job can't attach images reliably. *(I'm confident about this, but it's worth a 10-minute spike to confirm before building.)*
+
+**What happens instead:**
+
+1. `gamespec render 42` produces PNG/SVG files.
+2. It commits them to the orphan branch `gamespec-assets` under `issue-42/`, so they're never part of the game code, never merged, and never in `main`'s history.
+3. It writes links pinned to that commit's SHA into the issue body: `https://github.com/OWNER/REPO/blob/<sha>/issue-42/hud.ready.png?raw=true`.
+4. Old renders stay reachable through their SHAs, so editing a spec never breaks old comments.
+5. HTML mockup **sources** live there too (`issue-42/hud-mockup.html`), so a mockup can be edited and re-rendered later.
+
+You can still drag screenshots into an issue by hand (bug reports from a phone, for example). The checker accepts `user-attachments` links; it just can't create them.
+
+## Metadata block
+
+Collapsed at the very top of the issue body, so on GitHub it shows as one line, **▸ gamespec metadata**:
+
+````markdown
+<details><summary>gamespec metadata</summary>
+
+```toml
+gamespec = 1                          # format version (required)
+type = "mechanic"                     # one of the issue types (required)
+tier = "M"                            # S | M | L (required)
+status = "draft"                      # see lifecycle below (required)
+pillars = ["fast-movement"]           # keys from the constitution issue
+systems = ["movement", "player"]      # system issues this change touches
+depends_on = ["#40"]
+
+[approval]                            # written by `gamespec approve`, never by hand
+by = ""
+at = ""
+hash = ""                             # content hash; later edits are flagged as drift
 ```
 
-The tool publishes a JSON Schema for the frontmatter, so editors and agents in any language can validate it without the CLI.
+</details>
+````
+
+- The title is the issue title (≤ 60 characters, rule GS111).
+- **TOML** (your D2 pick). GitHub doesn't render `+++` frontmatter in issues, so it goes in a fenced `toml` block inside `<details>`. That keeps it collapsed for you and trivially parseable for the tool.
+- The tool publishes a JSON Schema for the metadata, so agents in any language can validate it without the CLI.
+
+## Working on a spec locally
+
+Agents and editors are better at files than at API calls, so the CLI round-trips the issue:
+
+```mermaid
+sequenceDiagram
+    participant A as Agent / you
+    participant G as gamespec
+    participant GH as GitHub issue #42
+    A->>G: gamespec pull 42
+    G->>GH: GET body (+ updated_at)
+    G-->>A: .gamespec/work/42.md (git-ignored scratch)
+    A->>A: edit, gamespec check 42 (offline)
+    A->>G: gamespec push 42
+    G->>GH: PATCH body only if updated_at is unchanged
+    G-->>A: ✅ or "issue changed on GitHub: pull and merge"
+```
+
+The scratch folder is git-ignored, so specs never land in the codebase. `gamespec check 42` also works straight against the issue, with no local copy.
 
 ## Section anatomy
 
@@ -77,11 +130,11 @@ Every spec uses the **same headings in the same order**. Tiers and types switch 
 | 2 | `## Intent` | Player fantasy, pillar fit, why now | — (≤ 3 sentences) | 👤 |
 | 3 | `## Scope` | In / Out / Later | 3-column table | 👤🤖 |
 | 4 | `## Player Experience` | Stories, journey | `journey` / beat chart | 👤 |
-| 5 | `## Behavior` | States, flows, rules (EARS + scenarios) | `stateDiagram`, `flowchart`, `gspec-frames` | 👤🤖 |
-| 6 | `## Space` | Layouts, encounters, camera | `gspec-map`, zone map | 👤🤖 |
-| 7 | `## Presentation` | UI, feedback cues, audio, assets | `gspec-wire` / mockup PNG, cue table, asset table | 👤🤖 |
-| 8 | `## Tuning` | Every number | `gspec-tuning`, curves | 👤🤖 |
-| 9 | `## Technical Approach` | Scenes, signals, data, decisions | `gspec-scene`, `classDiagram`, `sequenceDiagram`, decision table | 🤖👤 |
+| 5 | `## Behavior` | States, flows, rules (EARS + scenarios) | `stateDiagram`, `flowchart`, `gamespec-frames` | 👤🤖 |
+| 6 | `## Space` | Layouts, encounters, camera | `gamespec-map`, zone map | 👤🤖 |
+| 7 | `## Presentation` | UI, feedback cues, audio, assets | `gamespec-wire` / mockup PNG, cue table, asset table | 👤🤖 |
+| 8 | `## Tuning` | Every number | `gamespec-tuning`, curves | 👤🤖 |
+| 9 | `## Technical Approach` | Scenes, signals, data, decisions | `gamespec-scene`, `classDiagram`, `sequenceDiagram`, decision table | 🤖👤 |
 | 10 | `## Constraints` | Perf, platforms, a11y, save, net | Budget table | 🤖 |
 | 11 | `## Verification` | Automated + playtest | Checklist table | 👤🤖 |
 | 12 | `## Risks & Questions` | `[?]` list, assumptions, spikes | Risk table | 👤 |
@@ -89,7 +142,7 @@ Every spec uses the **same headings in the same order**. Tiers and types switch 
 | 14 | `## Agent Notes` | Files, gotchas, ordering (inside `<details>`) | — | 🤖 |
 | 15 | `## Changelog` | Edits after approval | Table | 👤 |
 
-> **Why one file instead of OpenSpec's four or Spec Kit's six?** Review speed. One scroll, fixed landmarks, and the agent-only parts collapsed. `gspec` can still *export* to the multi-file layout if an agent prefers it.
+> **Why one issue instead of OpenSpec's four files or Spec Kit's six?** Review speed, and it's where you already are on your phone: one scroll, fixed landmarks, agent-only parts collapsed.
 
 ### The TL;DR card (fixed fields)
 
@@ -102,10 +155,10 @@ Every spec uses the **same headings in the same order**. Tiers and types switch 
 | **Why** | Pillar *fast-movement*: lets skilled players cut through combat |
 | **Player sees** | Afterimage trail, whoosh, cooldown pip on HUD |
 | **Size / risk** | M · medium (touches collision + state machine) |
-| **Touches** | systems/movement · systems/player · HUD |
+| **Touches** | #12 movement · player · hud |
 | **Review focus** | ① state diagram ② tuning ranges ③ HUD mockup |
 
-![hero](assets/dash-states.svg)
+![hero](https://github.com/OWNER/REPO/blob/<sha>/issue-42/dash-states.svg?raw=true)
 ```
 
 **Review focus** tells the reviewer which two or three visuals matter most for this spec.
@@ -115,10 +168,10 @@ Every spec uses the **same headings in the same order**. Tiers and types switch 
 | Marker | Example | Meaning | Checked |
 |--------|---------|---------|---------|
 | Requirement ID | `REQ-DASH-003` | Stable ID: `REQ-<AREA>-<NNN>` | unique; referenced by ≥ 1 verification row |
-| Tuning ref | `{dash_distance}` | A number defined in the tuning block | must exist in `gspec-tuning` |
+| Tuning ref | `{dash_distance}` | A number defined in the tuning block | must exist in `gamespec-tuning` |
 | Open question | `[?] Can you dash mid-air twice?` | Blocks `ready` | none left at `ready` or later |
-| Spec link | `GS-0040` | Cross-spec reference | must resolve |
-| Delta tag | `` `ADDED` `` `` `MODIFIED` `` `` `REMOVED` `` | How this rule changes the living doc | required on every REQ in `changes/` |
+| Issue link | `#40` | Cross-spec reference (native GitHub link) | must resolve to an open or archived spec |
+| Delta tag | `` `ADDED` `` `` `MODIFIED` `` `` `REMOVED` `` | How this rule changes the living doc | required on every REQ in a change issue |
 | Asset ref | `@asset:sfx_dash_whoosh` | Links to the asset table | must exist in the table |
 
 ## Requirements: EARS + scenarios
@@ -149,13 +202,13 @@ EARS keywords map onto game logic:
 
 ## Typed blocks (game visuals as text)
 
-All typed blocks are **readable as plain text on GitHub** and render to SVG with `gspec render`.
+All typed blocks are **readable as plain text on GitHub** and render to SVG with `gamespec render`.
 
 <details open>
-<summary><b><code>gspec-tuning</code></b>: every number, with units and ranges</summary>
+<summary><b><code>gamespec-tuning</code></b>: every number, with units and ranges</summary>
 
 ````markdown
-```gspec-tuning
+```gamespec-tuning
 dash_distance:  { default: 96,  unit: px, min: 48,  max: 160, export: Player.dash_distance }
 dash_duration:  { default: 0.16, unit: s, min: 0.08, max: 0.3, export: Player.dash_duration }
 dash_cooldown:  { default: 0.6, unit: s,  min: 0.2, max: 2.0, export: Player.dash_cooldown }
@@ -163,14 +216,14 @@ iframe_window:  { default: 0.1, unit: s,  min: 0,   max: 0.16, note: "≤ dash_d
 ```
 ````
 
-Checks: default within `[min, max]`; units from an allow-list; `export` target matches an `@export` var in code (drift detection); simple constraints such as `≤ dash_duration`.
+Checks: default within `[min, max]`; units from an allow-list; `export` target matches an `[Export]` property in C# code (drift detection); simple constraints such as `≤ dash_duration`.
 </details>
 
 <details>
-<summary><b><code>gspec-map</code></b>: tile layouts and blockouts</summary>
+<summary><b><code>gamespec-map</code></b>: tile layouts and blockouts</summary>
 
 ````markdown
-```gspec-map
+```gamespec-map
 title: Dash test room
 tile: 16px
 legend:
@@ -194,10 +247,10 @@ Checks: every glyph in the legend; rows the same width; optional metric rules (f
 </details>
 
 <details>
-<summary><b><code>gspec-frames</code></b>: timing as a bar</summary>
+<summary><b><code>gamespec-frames</code></b>: timing as a bar</summary>
 
 ````markdown
-```gspec-frames
+```gamespec-frames
 fps: 60
 dash:   startup 2 | active 10 [iframes 6] | recovery 4
 attack: startup 5 | active 3 [hitbox] | recovery 12 [cancel: dash]
@@ -208,11 +261,11 @@ Renders as a horizontal frame bar. Checks: frames ↔ seconds agree with the tun
 </details>
 
 <details>
-<summary><b><code>gspec-scene</code></b>: Godot node trees</summary>
+<summary><b><code>gamespec-scene</code></b>: Godot node trees</summary>
 
 ````markdown
-```gspec-scene
-Player (CharacterBody2D) script=player.gd
+```gamespec-scene
+Player (CharacterBody2D) script=Player.cs
 ├─ Sprite (AnimatedSprite2D)
 ├─ Hurtbox (Area2D) layer=player_hurt
 │  └─ Shape (CollisionShape2D)
@@ -225,10 +278,10 @@ Checks: node classes are real Godot classes (for the pinned engine version); `+n
 </details>
 
 <details>
-<summary><b><code>gspec-wire</code></b>: low-fi UI wireframes</summary>
+<summary><b><code>gamespec-wire</code></b>: low-fi UI wireframes</summary>
 
 ````markdown
-```gspec-wire
+```gamespec-wire
 screen: HUD  1920x1080
 anchor top-left  320x48   HealthBar      states: full|low|critical
 anchor top-left  +0+56    DashPips (x2)  states: ready|cooling
@@ -236,14 +289,14 @@ anchor bottom    600x40   Subtitle       states: hidden|shown
 ```
 ````
 
-Renders as boxes with labels. For hi-fi, use `assets/*.html`; `gspec render` screenshots it through headless Chromium.
+Renders as boxes with labels. For hi-fi, write an HTML mockup; `gamespec render` screenshots it through headless Chromium.
 </details>
 
 <details>
-<summary><b><code>gspec-shapes</code></b>: hitboxes and collision layers</summary>
+<summary><b><code>gamespec-shapes</code></b>: hitboxes and collision layers</summary>
 
 ````markdown
-```gspec-shapes
+```gamespec-shapes
 unit: px
 body:    rect 12x28 at 0,0
 hurtbox: rect 10x24 at 0,2  layer=player_hurt mask=enemy_hit
@@ -277,7 +330,7 @@ flowchart LR
     S --> M --> L
 ```
 
-`gspec check` suggests bumping the tier when a spec outgrows it: for example, more than 8 REQs or more than 3 systems touched at S/M.
+`gamespec check` suggests bumping the tier when a spec outgrows it: for example, more than 8 REQs or more than 3 systems touched at S/M.
 
 ## Status lifecycle
 
@@ -286,35 +339,37 @@ stateDiagram-v2
     [*] --> draft
     draft --> clarifying: has [?] markers
     clarifying --> draft: answered
-    draft --> ready: gspec check passes, 0 [?]
-    ready --> approved: human runs gspec approve (hash stored)
+    draft --> ready: gamespec check passes, 0 [?]
+    ready --> approved: gamespec approve --yes (hash stored)
     approved --> in_progress: first task started
     in_progress --> verifying: all tasks merged
     verifying --> done: auto + playtest pass
     verifying --> in_progress: playtest fails
-    done --> archived: gspec archive (deltas → systems/)
+    done --> archived: gamespec archive (deltas → system issues), issue closed
     approved --> draft: content edited (hash drift)
-    draft --> rejected
+    draft --> rejected: issue closed as not planned
     rejected --> [*]
     archived --> [*]
 ```
 
-**Gates are deterministic:** `ready` requires a clean check; `approved` requires a human (the CLI refuses when it detects it is running non-interactively unless `--as-human` and a token are given, configurable); `done` requires every verification row ticked.
+**Gates:** `ready` requires a clean check. `approved` requires an explicit `gamespec approve <n> --yes`; per your D5 pick, **anyone can run it, with the flag**, and the tool records who did it and the content hash. `done` requires every verification row to have a result.
+
+A GitHub Action re-runs `gamespec check` on every issue edit (`issues: [opened, edited]`), updates the `status:` label, and posts or updates one check-result comment. That way the gates work even when someone edits the issue from the GitHub app.
 
 ## Constitution
 
-`constitution.md` holds the project's non-negotiables. It is short and checked by machine where possible.
+The pinned **constitution issue** (`kind:constitution`) holds the project's non-negotiables. It is short and checked by machine where possible. Example: [`examples/issues/1-constitution.md`](../examples/issues/1-constitution.md).
 
-```markdown
-## Pillars
-- fast-movement: Movement is the core joy; nothing should stop momentum for > 0.3 s.
-- readable-combat: Every enemy attack is telegraphed ≥ 0.4 s.
+| Key | Pillar | Measurable guard |
+|-----|--------|------------------|
+| `fast-movement` | Movement is the core joy. | No forced stop > 0.3 s outside cutscenes |
+| `readable-combat` | Every threat is telegraphed and fair. | Enemy telegraph ≥ 0.4 s |
 
-## Engineering rules
-- ENG-1 Language: GDScript (typed). C# only for perf-critical systems with an ADR.
-- ENG-2 Every tunable number is an @export on a Resource or node.
-- ENG-3 Scenes are composed; inheritance depth ≤ 2.
-- ENG-4 Signals up, calls down.
-```
+| ID | Engineering rule |
+|----|------------------|
+| ENG-1 | C# for all game code (decision D6). |
+| ENG-2 | Every tunable number is an `[Export]` property on a node or `Resource`. |
+| ENG-3 | Scenes are composed; inheritance depth ≤ 2. |
+| ENG-4 | Signals up, calls down. |
 
 Specs reference pillars by key. The checker can enforce numeric pillars against the tuning blocks (for example, telegraph ≥ 0.4 s).

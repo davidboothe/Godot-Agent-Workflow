@@ -1,9 +1,13 @@
----
-gspec: 1
-kind: constitution
----
+<!-- Example body of GitHub issue #1 · title: "Constitution" · labels: kind:constitution, pinned -->
+<details><summary>gamespec metadata</summary>
 
-# Constitution
+```toml
+gamespec = 1
+kind = "constitution"
+```
+
+</details>
+
 
 ## Pillars
 
@@ -17,8 +21,8 @@ kind: constitution
 
 | ID | Rule |
 |----|------|
-| ENG-1 | Typed GDScript. C# only with an `architecture` ADR. |
-| ENG-2 | Every tunable number is an `@export` on a node or `Resource`. |
+| ENG-1 | C# for all game code (.NET 8, nullable enabled). GDScript only for `@tool` editor glue, with an `architecture` ADR. |
+| ENG-2 | Every tunable number is an `[Export]` property on a node or `Resource`. |
 | ENG-3 | Compose scenes; inheritance depth ≤ 2. |
-| ENG-4 | Signals up, calls down. No `get_parent()` chains. |
+| ENG-4 | Signals up, calls down. No `GetParent()` chains. |
 | ENG-5 | Player and enemy logic use the shared `StateMachine` node. |

@@ -1,19 +1,23 @@
----
-gspec: 1
-id: GS-0051
-title: Dash clips through thin walls at 30 fps
-type: bug
-tier: S
-status: draft
-pillars: [fast-movement]
-systems: [movement]
-depends_on: [GS-0042]
-tracker:
-  github: null
-approval: { by: null, at: null, hash: null }
----
+<!-- Example body of GitHub issue #51 · title: "Dash clips through thin walls at 30 fps" · labels: type:bug, tier:S, status:draft -->
+<details><summary>gamespec metadata</summary>
 
-# GS-0051 · Dash clips through thin walls at 30 fps
+```toml
+gamespec = 1
+type = "bug"
+tier = "S"
+status = "draft"
+pillars = ["fast-movement"]
+systems = ["movement"]
+depends_on = ["#42"]
+
+[approval]  # written by `gamespec approve`, never by hand
+by = ""
+at = ""
+hash = ""
+```
+
+</details>
+
 
 ## TL;DR
 
@@ -23,7 +27,7 @@ approval: { by: null, at: null, hash: null }
 | **Why** | Breaks REQ-DASH-005; can softlock the player inside geometry |
 | **Player sees** | Player pops through the wall or gets stuck in it |
 | **Size / risk** | S · high (softlock potential) |
-| **Touches** | `systems/movement` |
+| **Touches** | #12 movement |
 | **Review focus** | ① [Repro](#behavior) ② [Fix scope](#scope) |
 
 ## Scope
@@ -50,17 +54,17 @@ approval: { by: null, at: null, hash: null }
 
 ```mermaid
 flowchart LR
-    A["Dash.enter()"] --> B["Tween position += dash_distance"]
+    A["DashState.Enter()"] --> B["Tween position += dash_distance"]
     B --> C{"collision checked?"}
     C -->|"no: tween ignores physics"| D["❌ overlap / tunnel"]
     style D fill:#fdd,stroke:#c33
 ```
 
-Root cause (suspected): `dash.gd` uses a `Tween` on `position`, which contradicts the decision table in GS-0042 (velocity + `move_and_slide()`).
+Root cause (suspected): `DashState.cs` uses a `Tween` on `Position`, which contradicts the decision table in #42 (velocity + `MoveAndSlide()`).
 
 ## Verification
 
 | ID | Covers | Kind | Pass when |
 |----|--------|------|-----------|
-| V-1 | REQ-DASH-005 | auto | `test_wall_stop_no_overlap` passes at 30, 60, 144, 240 fps |
+| V-1 | REQ-DASH-005 | auto | `WallStopNeverOverlaps` passes at 30, 60, 144, 240 fps |
 | V-2 | REQ-DASH-005 | manual | 0 of 20 dashes at 30 fps overlap the wall |

@@ -1,15 +1,19 @@
----
-gspec: 1
-kind: brainstorm
-topic: Enemy roster for World 1
-pillars: [readable-combat, fast-movement]
----
+<!-- Example body of GitHub issue #37 · title: "Brainstorm: World 1 enemies" · labels: kind:brainstorm -->
+<details><summary>gamespec metadata</summary>
 
-# Brainstorm · World 1 enemies
+```toml
+gamespec = 1
+kind = "brainstorm"
+topic = "Enemy roster for World 1"
+pillars = ["readable-combat", "fast-movement"]
+```
+
+</details>
+
 
 ## Prompt
 
-Which enemies teach and test the dash (GS-0042) without being frustrating?
+Which enemies teach and test the dash (#42) without being frustrating?
 
 ## Idea cards
 
@@ -48,4 +52,4 @@ flowchart LR
 
 ## Next
 
-`gspec promote brainstorm/2026-12-13-world-1-enemies.md I-1 --type enemy`
+`gamespec promote 37 I-1 --type enemy`

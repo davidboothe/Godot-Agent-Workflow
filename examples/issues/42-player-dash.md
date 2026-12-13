@@ -1,22 +1,23 @@
----
-gspec: 1
-id: GS-0042
-title: Player dash
-type: mechanic
-tier: M
-status: ready
-pillars: [fast-movement, readable-combat]
-systems: [movement, player, hud]
-depends_on: [GS-0040]
-tracker:
-  github: null
-approval:
-  by: null
-  at: null
-  hash: null
----
+<!-- Example body of GitHub issue #42 · title: "Player dash" · labels: type:mechanic, tier:M, status:ready -->
+<details><summary>gamespec metadata</summary>
 
-# GS-0042 · Player dash
+```toml
+gamespec = 1
+type = "mechanic"
+tier = "M"
+status = "ready"
+pillars = ["fast-movement", "readable-combat"]
+systems = ["movement", "player", "hud"]
+depends_on = ["#40"]
+
+[approval]  # written by `gamespec approve`, never by hand
+by = ""
+at = ""
+hash = ""
+```
+
+</details>
+
 
 ## TL;DR
 
@@ -26,7 +27,7 @@ approval:
 | **Why** | Pillar *fast-movement*: skilled players cut through levels and slip past attacks |
 | **Player sees** | Afterimage trail, whoosh, a HUD pip that empties and refills |
 | **Size / risk** | M · medium: touches collision, the player state machine and the HUD |
-| **Touches** | `systems/movement` · `systems/player` · `systems/hud` |
+| **Touches** | #12 movement · player · hud |
 | **Review focus** | ① [State machine](#state-machine) ② [Tuning ranges](#tuning) ③ [HUD mockup](#hud) |
 
 ```mermaid
@@ -119,7 +120,7 @@ stateDiagram-v2
 
 ### Timing
 
-```gspec-frames
+```gamespec-frames
 fps: 60
 dash: startup 0 | active 9 [iframes 6] | recovery 4
 ```
@@ -168,7 +169,7 @@ WHEN `DashRecovery` ends THE player SHALL keep {dash_exit_speed_ratio} of the da
 
 Test room for building and playtesting (`res://levels/test/dash_test_room.tscn`). The spike run (5 tiles = 80 px) is shorter than {dash_distance}.
 
-```gspec-map
+```gamespec-map
 title: Dash test room
 tile: 16px
 legend:
@@ -196,9 +197,9 @@ One pip under the health bar. Full = ready, radial fill while cooling. The secon
 
 | State: ready | State: cooling |
 |---|---|
-| ![HUD ready](assets/hud-mockup.ready.png) | ![HUD cooling](assets/hud-mockup.cooling.png) |
+| ![HUD ready](../assets-branch/issue-42/hud-mockup.ready.png) | ![HUD cooling](../assets-branch/issue-42/hud-mockup.cooling.png) |
 
-Source: [`assets/hud-mockup.html`](assets/hud-mockup.html)
+Source: [`hud-mockup.html`](../assets-branch/issue-42/hud-mockup.html). In the real issue, images are linked from the `gamespec-assets` branch, pinned to a commit.
 
 ### Feedback cues
 
@@ -223,7 +224,7 @@ Source: [`assets/hud-mockup.html`](assets/hud-mockup.html)
 
 ## Tuning
 
-```gspec-tuning
+```gamespec-tuning
 dash_distance:         { default: 96,   unit: px,    min: 48,   max: 160,  export: Player.dash_distance }
 dash_duration:         { default: 0.15, unit: s,     min: 0.08, max: 0.3,  export: Player.dash_duration }
 dash_cooldown:         { default: 0.6,  unit: s,     min: 0.2,  max: 2.0,  export: Player.dash_cooldown }
@@ -241,12 +242,12 @@ Implied dash speed = {dash_distance} / {dash_duration} = 640 px/s (run speed is 
 
 ### Scene changes
 
-```gspec-scene
-Player (CharacterBody2D) script=player.gd
-├─ StateMachine (Node) script=state_machine.gd
+```gamespec-scene
+Player (CharacterBody2D) script=Player.cs
+├─ StateMachine (Node) script=StateMachine.cs
 │  ├─ Idle, Run, Jump, Fall (Node)
-│  ├─ Dash (Node) script=states/dash.gd +new
-│  └─ DashRecovery (Node) script=states/dash_recovery.gd +new
+│  ├─ Dash (Node) script=States/DashState.cs +new
+│  └─ DashRecovery (Node) script=States/DashRecoveryState.cs +new
 ├─ Sprite (AnimatedSprite2D) ~changed (dash animation)
 ├─ Hurtbox (Area2D) layer=player_hurt mask=enemy_hit
 │  └─ Shape (CollisionShape2D)
@@ -275,8 +276,8 @@ sequenceDiagram
 
 | Decision | Chosen | Rejected | Why |
 |----------|--------|----------|-----|
-| Movement during dash | Set velocity, `move_and_slide()` each physics frame | Tween position | Tween ignores collision; root cause of tunneling bugs |
-| I-frames | Disable `Hurtbox.monitorable` for the window | Global "invulnerable" flag | Localized; no other system needs to check a flag |
+| Movement during dash | Set `Velocity`, `MoveAndSlide()` each physics frame | Tween position | Tween ignores collision; root cause of tunneling bugs |
+| I-frames | Disable `Hurtbox.Monitorable` for the window | Global "invulnerable" flag | Localized; no other system needs to check a flag |
 | Cooldown | `Timer` node | Manual delta counter | Visible in the editor; signals for the HUD |
 
 ## Constraints
@@ -287,19 +288,19 @@ sequenceDiagram
 | Extra draw calls during dash | ≤ 3 | web |
 | Frame-rate independence | Same distance ±1 px at 30, 60, 144, 240 fps | all |
 
-**Accessibility:** WHERE *reduced motion* is enabled, the afterimage and shake are off (REQ to be added in GS-0040's settings follow-up).
+**Accessibility:** WHERE *reduced motion* is enabled, the afterimage and shake are off (REQ to be added in #40's settings follow-up).
 
 ## Verification
 
 | ID | Covers | Kind | Pass when |
 |----|--------|------|-----------|
-| V-1 | REQ-DASH-001 | auto | `test_dash_distance` passes at 30/60/144/240 fps (±1 px) |
-| V-2 | REQ-DASH-002 | auto | `test_air_dash_limit` passes |
-| V-3 | REQ-DASH-003 | auto | `test_dash_no_gravity` passes |
-| V-4 | REQ-DASH-004 | auto | `test_iframes_window` passes (in / out of window) |
-| V-5 | REQ-DASH-005 | auto | `test_wall_stop_no_overlap` passes at all frame rates |
-| V-6 | REQ-DASH-006 | auto | `test_dash_buffer` passes |
-| V-7 | REQ-MOVE-004 | auto | `test_dash_exit_momentum` passes |
+| V-1 | REQ-DASH-001 | auto | `DashDistanceMatchesTuning` passes at 30/60/144/240 fps (±1 px) |
+| V-2 | REQ-DASH-002 | auto | `AirDashLimitedPerAirtime` passes |
+| V-3 | REQ-DASH-003 | auto | `NoGravityDuringDash` passes |
+| V-4 | REQ-DASH-004 | auto | `IFramesOnlyInsideWindow` passes (in / out of window) |
+| V-5 | REQ-DASH-005 | auto | `WallStopNeverOverlaps` passes at all frame rates |
+| V-6 | REQ-DASH-006 | auto | `BufferedDashFiresOnCooldownEnd` passes |
+| V-7 | REQ-MOVE-004 | auto | `ExitMomentumKeepsRatio` passes |
 | PT-1 | ST-1 | playtest | ≥ 4 of 5 testers clear the spike run within 3 tries |
 | PT-2 | ST-2 | playtest | ≥ 3 of 5 testers dodge the slime bounce on purpose within 2 min |
 | PT-3 | ST-3 | playtest | 5 of 5 testers can say when the dash is ready, when asked |
@@ -308,7 +309,7 @@ sequenceDiagram
 
 | Risk | Likelihood | Impact | Mitigation |
 |------|:----------:|:------:|------------|
-| Tunneling through thin walls at low fps | M | H | `move_and_slide` + V-5 at 30 fps |
+| Tunneling through thin walls at low fps | M | H | `MoveAndSlide` + V-5 at 30 fps |
 | Dash trivializes World 1 combat | M | M | Cooldown ≥ 0.6 s; revisit in PT-2 |
 
 All questions resolved (was: `[?] ground + air dash share one cooldown?` → **Yes, one cooldown; the air dash count is separate.**)
@@ -329,13 +330,14 @@ All questions resolved (was: `[?] ground + air dash share one cooldown?` → **Y
 <details>
 <summary>Implementation notes for agents (files, gotchas, ordering)</summary>
 
-- **Files:** `player/player.gd`, `player/states/dash.gd` (+new), `player/states/dash_recovery.gd` (+new), `ui/hud/dash_pips.tscn` (+new), `project.godot` (`[input]` add `dash`).
+- **Files:** `Player/Player.cs`, `Player/States/DashState.cs` (+new), `Player/States/DashRecoveryState.cs` (+new), `UI/Hud/DashPips.tscn` + `DashPips.cs` (+new), `project.godot` (`[input]` add `dash`).
 - Add `dash` to the InputMap with the bindings from the Input table. Keep the `ui_*` actions untouched.
-- Use `@export_range` for every tuning param, with the min/max from the tuning block.
-- Use the shared `StateMachine` (ENG-5); states emit; the Player relays signals (ENG-4).
-- Tests go in `test/player/test_dash.gd` (GUT). Use `Engine.physics_ticks_per_second` overrides for the fps matrix.
-- Gotcha: `is_on_wall()` is only valid after `move_and_slide()`; check it after the move in the same frame.
-- Gotcha: reset the air dash count in `Idle`/`Run` `enter()`, not on the `landed` signal (it fires before the state change).
+- Every tuning param is an `[Export(PropertyHint.Range, "min,max,step")]` property, using the min/max from the tuning block.
+- Use the shared `StateMachine` (ENG-5); states emit; the Player relays signals (ENG-4). Declare signals as `[Signal] public delegate void DashStartedEventHandler(Vector2 direction);`.
+- Tests go in `Tests/Player/DashTests.cs` (gdUnit4, `[TestSuite]`). Override `Engine.PhysicsTicksPerSecond` for the fps matrix.
+- Gotcha: `IsOnWall()` is only valid after `MoveAndSlide()`; check it after the move in the same frame.
+- Gotcha: reset the air dash count in `Idle`/`Run` `Enter()`, not on the `Landed` signal (it fires before the state change).
+- Gotcha: every class using `[Signal]` or `[Export]` must be `partial`.
 
 </details>
 

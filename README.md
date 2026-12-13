@@ -2,7 +2,7 @@
 
 A spec-driven workflow for building Godot games with AI agents (Claude Code, Cursor, Codex, Copilot and others) on top of GitHub Issues.
 
-> **Status: exploration phase.** These docs define the spec format, the issue types, the workflow, and the proposed Rust tooling (`gspec`, a working name). No code yet: the docs are up for review first.
+> **Status: exploration phase.** These docs define the spec format, the issue types, the workflow, and the proposed Rust tooling (`gamespec`). No code yet: the docs are up for review first.
 
 ```mermaid
 flowchart LR
@@ -23,17 +23,23 @@ flowchart LR
 | 06 | [Validation rules](docs/06-validation-rules.md) | Deterministic vs. agentic checks; ~50 rule IDs, including anti-wall-of-text rules | 6 min |
 | 07 | [Tooling architecture](docs/07-tooling-architecture.md) | Rust crate layout, dependencies, how to avoid Node, Godot cross-checks | 8 min |
 | 08 | [Distribution](docs/08-distribution.md) | Releases, installers, Homebrew, GitHub Action, cloud agents, agent files | 5 min |
-| 09 | [Open questions & plan](docs/09-open-questions.md) | **10 decisions for you** + milestone plan | 4 min |
+| 09 | [Decisions & plan](docs/09-open-questions.md) | Round 1 decision log, **round 2 questions**, milestone plan | 5 min |
 
 ## See it in practice
 
+Specs live in GitHub issues. These files show what the issue bodies look like:
+
 | Example | Shows |
 |---------|-------|
-| [`changes/0042-player-dash/spec.md`](examples/gamespec/changes/0042-player-dash/spec.md) | A full M-tier `mechanic` spec: state machine, frame data, tile map, HUD mockup (HTML → PNG), tuning, scene tree, verification |
-| [`changes/0051-dash-clips-through-walls/spec.md`](examples/gamespec/changes/0051-dash-clips-through-walls/spec.md) | An S-tier `bug`: four sections, repro, expected vs. actual |
-| [`brainstorm/2026-12-13-world-1-enemies.md`](examples/gamespec/brainstorm/2026-12-13-world-1-enemies.md) | Loose brainstorm mode with idea cards |
-| [`systems/movement.md`](examples/gamespec/systems/movement.md) | A living system doc that changes merge into |
-| [`constitution.md`](examples/gamespec/constitution.md) · [`gspec.toml`](examples/gamespec/gspec.toml) | Project pillars, engineering rules, config |
+| [`issues/42-player-dash.md`](examples/issues/42-player-dash.md) | A full M-tier `mechanic` spec: state machine, frame data, tile map, HUD mockup (HTML → PNG), tuning, C# scene tree, verification |
+| [`issues/51-dash-clips-through-walls.md`](examples/issues/51-dash-clips-through-walls.md) | An S-tier `bug`: four sections, repro, expected vs. actual |
+| [`issues/37-brainstorm-world-1-enemies.md`](examples/issues/37-brainstorm-world-1-enemies.md) | Loose brainstorm mode with idea cards |
+| [`issues/12-system-movement.md`](examples/issues/12-system-movement.md) | A pinned living system issue that changes merge into |
+| [`issues/1-constitution.md`](examples/issues/1-constitution.md) | The pinned constitution issue: pillars and engineering rules |
+| [`repo/gamespec.toml`](examples/repo/gamespec.toml) | The only gamespec file in the game's codebase |
+| [`assets-branch/issue-42/`](examples/assets-branch/issue-42/) | What lives on the `gamespec-assets` branch: mockup source + rendered PNGs |
+
+**Decisions:** round 1 is recorded in [09 · Open questions](docs/09-open-questions.md); round 2 is open.
 
 ## License
 

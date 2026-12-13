@@ -5,7 +5,7 @@
 ## TL;DR
 
 - One **spec format built for games**, designed so a human can review it fast and any agent can act on it reliably.
-- A **Rust CLI** (working name `gspec`) enforces the format with deterministic checks, renders visuals, and syncs with GitHub Issues.
+- A **Rust CLI** (working name `gamespec`) enforces the format with deterministic checks, renders visuals, and syncs with GitHub Issues.
 - Agents keep their freedom over *what* to build and *how*. The tool fixes only the *shape* of the spec.
 - Any agent can use it: Claude Code, Cursor, Codex, Copilot and others, through `AGENTS.md`, Agent Skills, an MCP server and plain CLI calls.
 
@@ -28,7 +28,7 @@ flowchart LR
 flowchart LR
     A["💡 Idea"] --> BS["🧠 Brainstorm<br/>(loose, no rules)"]
     BS -->|"promote idea cards"| S["📐 Spec<br/>(strict shape, free content)"]
-    S -->|"gspec check ✅"| R["👀 Visual review<br/>(diagrams, mockups, maps)"]
+    S -->|"gamespec check ✅"| R["👀 Visual review<br/>(diagrams, mockups, maps)"]
     R -->|"approve"| SL["🔪 Slice into tasks"]
     SL --> B["🛠️ Build (agents)"]
     B --> V["🎮 Verify<br/>(tests + playtest)"]
@@ -47,7 +47,7 @@ flowchart LR
 | P3 | **Strict shape, free content** | Deterministic checks cover structure, IDs, links and drift. Agents choose the design. |
 | P4 | **Games are not CRUD apps** | Feel, tuning numbers, state machines, input, juice, playtest criteria and assets are first-class sections. |
 | P5 | **Right-sized ceremony** | A typo fix doesn't need a state diagram. Tiers (S/M/L) scale the required sections. *(Borrowed from BMAD.)* |
-| P6 | **Specs live in git** | The spec file in the repo is the source of truth. The GitHub issue is a view of it plus the discussion. |
+| P6 | **Specs live in GitHub Issues** | The issue body is the spec. The codebase holds only code plus a small config; images go on a separate assets branch. |
 | P7 | **Deltas, then archive** | A change describes what it ADDS, MODIFIES or REMOVES. On merge it folds into living system docs. *(Borrowed from OpenSpec.)* |
 | P8 | **Uncertainty is explicit** | Open questions use a marker. A spec with unresolved markers can't be marked `ready`. *(Borrowed from Spec Kit.)* |
 | P9 | **Traceable** | Requirement IDs flow into tasks, commits, PRs and tests, so "is this done?" is answerable mechanically. |
@@ -57,7 +57,7 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    subgraph Spec["spec.md"]
+    subgraph Spec["spec issue"]
         TLDR["TL;DR card + hero visual"]
         VIS["Visual sections<br/>(state, flow, layout, UI)"]
         REQ["Requirements + scenarios"]
@@ -71,14 +71,14 @@ flowchart TB
     Agent(("🤖 Agent")) ==> REQ
     Agent ==> TUNE
     Agent ==> AGENT
-    Tool(("⚙️ gspec")) ==>|"validates all"| Spec
+    Tool(("⚙️ gamespec")) ==>|"validates all"| Spec
 ```
 
 The document uses an inverted pyramid. The human-facing summary and visuals come first, and dense agent detail sits in collapsed `<details>` blocks at the end, so neither reader has to wade through the other's material.
 
 ## Non-goals (for now)
 
-- Replacing a full Game Design Document. The living `systems/` docs grow into one over time.
+- Replacing a full Game Design Document. The pinned system issues grow into one over time.
 - Producing game assets. The spec tracks *which* assets are needed and their status.
 - Locking you to one agent, one IDE or one tracker.
 - Making Node a runtime requirement (see [07 · Tooling](07-tooling-architecture.md)).

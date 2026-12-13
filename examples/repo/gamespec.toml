@@ -1,0 +1,24 @@
+# Example project config for gamespec (proposed format, not yet implemented)
+version = "0.1"          # gamespec version this repo is pinned to
+id_prefix = "GS"
+
+[game]
+name = "Example Platformer"
+godot = "4.5"
+language = "csharp"      # decided: all games use C#
+platforms = ["desktop", "deck"]   # "web" pending R6: Godot 4 C# projects cannot export to Web
+
+[areas]
+list = ["player", "combat", "enemies", "world-1", "ui", "audio"]
+
+[tracker]
+kind = "github"
+repo = "davidboothe/example-platformer"
+
+[readability]
+max_paragraph_words = 80
+max_intent_sentences = 3
+read_time_minutes = { S = 2, M = 5, L = 10 }
+
+[verify]
+test_framework = "gdunit4"  # gut | gdunit4 (both supported; gdUnit4 tests C# directly)

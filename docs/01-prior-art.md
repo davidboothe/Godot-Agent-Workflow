@@ -31,7 +31,7 @@ quadrantChart
     "BMAD quick": [0.20, 0.20]
     "Kiro": [0.55, 0.35]
     "Classic GDD": [0.75, 0.55]
-    "gspec (goal)": [0.35, 0.85]
+    "gamespec (goal)": [0.35, 0.85]
 ```
 
 ## What each framework's spec looks like
