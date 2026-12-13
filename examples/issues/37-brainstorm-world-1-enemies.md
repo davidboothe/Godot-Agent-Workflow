@@ -1,6 +1,6 @@
 <!--
 Example body of GitHub issue #37 · title: "Brainstorm: World 1 enemies"
-Native GitHub data: Issue type = Discovery · Spec type = brainstorm · Pillars = readable-combat, fast-movement
+Native GitHub data: Issue type = Concept · Concept type = brainstorm · Pillars = readable-combat, fast-movement
 -->
 
 ## Prompt

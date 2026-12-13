@@ -18,7 +18,7 @@ flowchart LR
 | 01 | [Prior art](docs/01-prior-art.md) | What we borrow from Spec Kit, OpenSpec, BMAD, Kiro, classic GDDs | 5 min |
 | 02 | [What a game spec needs](docs/02-game-spec-needs.md) | 27 content dimensions + **24 visual aid types** | 8 min |
 | 03 | [The spec format](docs/03-spec-format.md) | Where things live (issues, fields, wiki), 15 fixed sections, markers, typed blocks, lifecycle | 10 min |
-| 04 | [Issue types](docs/04-issue-types.md) | **70 types in 10 families**, decision tree, required-sections matrix, fields | 12 min |
+| 04 | [Issue types](docs/04-issue-types.md) | **12 game-dev families, 93 spec types**, triage, required-sections matrix, fields | 12 min |
 | 05 | [Workflow](docs/05-workflow.md) | Brainstorm vs. strict mode, agent commands, review page, GitHub mapping | 7 min |
 | 06 | [Validation rules](docs/06-validation-rules.md) | Deterministic vs. agentic checks; ~50 rule IDs, including anti-wall-of-text rules | 6 min |
 | 07 | [Tooling architecture](docs/07-tooling-architecture.md) | Rust crate layout, dependencies, how to avoid Node, Godot cross-checks | 8 min |

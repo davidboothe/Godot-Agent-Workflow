@@ -6,7 +6,7 @@
 ## TL;DR
 
 - **The GitHub issue *is* the spec.** The issue body holds the whole spec. The game's codebase holds only a small `gamespec.toml` config.
-- **Metadata lives in native GitHub fields:** issue type, custom issue fields (Spec type, Tier, Spec status, Pillars…), sub-issues and "blocked by" dependencies. The issue body stays pure content.
+- **Metadata lives in native GitHub fields:** issue type, custom issue fields (the family's spec type, Tier, Spec status, Pillars…), sub-issues and "blocked by" dependencies. The issue body stays pure content.
 - **Living docs live in the GitHub wiki:** a Constitution page and one `System-*` page per game system. Closing a spec merges its deltas there.
 - **A fixed section order** (15 slots). The issue type and tier decide which slots are required, optional, or omitted.
 - **Inline markers** the tool understands: `REQ-…` IDs, `{tuning_param}` refs, `[?]` open questions, `#42` issue links.
@@ -18,8 +18,8 @@
 ```mermaid
 flowchart LR
     subgraph Issues["GitHub Issues: all specs"]
-        BR["#37 Brainstorm<br/>type: Discovery"]
-        CH["#42 Player dash<br/>type: Gameplay · Spec type: mechanic"]
+        BR["#37 Brainstorm<br/>type: Concept"]
+        CH["#42 Player dash<br/>type: Gameplay · Gameplay type: mechanic"]
         T["#43–#48 Tasks<br/>(sub-issues of #42)"]
     end
     subgraph Wiki["GitHub Wiki (separate git repo)"]
@@ -44,11 +44,11 @@ flowchart LR
 |-------|----------|-------|
 | Spec content | Issue body | D3/D4 |
 | Spec ID | Issue number | `#42` |
-| Family | Native **issue type** (10: Foundation … Meta) | Shows as a colored chip everywhere in GitHub |
-| Fine-grained type | Custom field **Spec type** (single select, 70 options) | See R7 in [09](09-open-questions.md) for option limits |
+| Family | Native **issue type** (12: Concept, Gameplay, World, Narrative, Art, Audio, UI/UX, Tech, Tools, QA, Platform, Release) | Colored chip everywhere in GitHub |
+| Spec type | One single-select field per family (*Gameplay type*, *Art type*…), pinned to that issue type | 4–12 options each; see [04](04-issue-types.md#fields) |
 | Tier, status | Custom fields **Tier**, **Spec status** (single select) | Editable from the GitHub UI; the Action re-checks on change |
 | Pillars, systems | Custom fields **Pillars**, **Systems** (multi select) | Options synced from the wiki by `gamespec init`/`sync-fields` |
-| Approval | Custom fields **Approved by** (text), **Approved at** (date), **Spec hash** (text) | Written by `gamespec approve`, never by hand |
+| Approval | Custom field **Approval** (text: who · when · content hash) | Written by `gamespec approve`, never by hand |
 | Format version | Custom field **Spec format** (number) | For `gamespec migrate` |
 | Tasks | Sub-issues | Native hierarchy, assignable to agents |
 | Dependencies | Native "blocked by" | REST: `issues/{n}/dependencies/blocked_by` |

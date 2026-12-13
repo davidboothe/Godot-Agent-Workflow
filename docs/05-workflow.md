@@ -48,7 +48,7 @@ flowchart LR
 Brainstorming is meant to be divergent, so **the tool stays out of the way**. Only the fields and the idea-card table shape are checked, and only so cards can later be *promoted*.
 
 ```markdown
-<!-- Issue #37 "Brainstorm: World 1 enemies" · Issue type: Discovery · Spec type: brainstorm · Pillars: readable-combat -->
+<!-- Issue #37 "Brainstorm: World 1 enemies" · Issue type: Concept · Concept type: brainstorm · Pillars: readable-combat -->
 
 ## Prompt
 What enemies teach the dash without being frustrating?
@@ -153,7 +153,7 @@ Design rules for the review page:
 | Concept | GitHub | Other trackers (future adapters) |
 |---------|--------|----------------------------------|
 | Spec | Issue body (the whole spec); discussion in comments | Linear issue / Jira story |
-| Type | Native issue type (family) + *Spec type* field | Issue type / label |
+| Type | Native issue type (one of 12 families) + that family's type field | Issue type / label |
 | Tier, status, pillars, approval | Custom issue fields | Custom fields / workflow state |
 | Dependencies | Native "blocked by" | Relations |
 | Tasks | Sub-issues | Sub-issues / subtasks |

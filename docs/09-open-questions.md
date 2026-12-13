@@ -1,6 +1,6 @@
 # 09 · Open Questions & Proposed Build Plan
 
-> **Status:** Rounds 1–2 decided (R2 corrected) · round 3 open (3 questions) · spikes listed · **Read time:** 4 min
+> **Status:** Rounds 1–2 decided (R2 corrected) · Q2 decided · Q1 and Q3 open · spikes listed · **Read time:** 4 min
 
 ## Decision log (round 1, 2026-12-13)
 
@@ -29,12 +29,17 @@
 | R6 | C# vs Web | **Allow GDScript for web games** | `language` per project; rule GS608 enforces language ↔ platforms; drift checks read both `[Export]` and `@export` |
 | D8 | AI inside gamespec | **Not in v1; leave a hook** | Advisory-only `[hooks]` in `gamespec.toml` (see [07](07-tooling-architecture.md#extension-hook-d8-no-ai-in-v1)) |
 
+## Decision log (round 3, partial)
+
+| # | Question | Decision | What changed |
+|---|----------|----------|--------------|
+| Q2 | Native issue types | **12 game-dev families** (researched by a subagent; see [04](04-issue-types.md#sources-behind-the-families)) | Concept, Gameplay, World, Narrative, Art, Audio, UI/UX, Tech, Tools, QA, Platform, Release; 93 spec types; one type field per family |
+
 ## Round 3: open questions
 
 | # | Question | Options | Recommendation |
 |---|----------|---------|----------------|
 | Q1 | CI jobs with only `GITHUB_TOKEN` can't upload attachments yet. What should they do? | Fall back to wiki-hosted images, no videos · use a bot account's PAT stored as a secret so CI can attach videos too · CI never posts media | **Fall back to the wiki**, and revisit when cli/cli#14309 is fixed. Most media comes from agents running as you anyway |
-| Q2 | Native **issue type** = ? | The 10 families · just Feature/Bug/Task · none (fields only) | **The 10 families.** Readable colored chips; the 70 fine types go in the *Spec type* field |
 | Q3 | Wikis have no pull requests. How does `archive` change wiki pages? | Push directly and link the wiki commit in the closing comment · post the proposed wiki diff on the issue and wait for 👍 first | **Post the diff, wait for 👍** for MODIFIED/REMOVED rules; direct push for pure ADDED |
 
 ## Spikes before building (verify, don't assume)
@@ -44,7 +49,7 @@
 | S1 | The upload endpoint works with the token types we'll use (gh login, fine-grained PAT, Claude/Copilot agents) on your repos | Attachments are the main media route |
 | S1b | Wiki-hosted fallback images render in **private** repo issues | Only matters for the CI fallback |
 | S2 | Mermaid renders on wiki pages | System pages rely on diagrams |
-| S3 | Max options in a single-select issue field (Spec type needs 70) | Fallback: one Spec type field per family, or a label |
+| S3 | Field budget: 18 gamespec fields + GitHub's 4 defaults fit under the 25-field limit, and per-type pinning works as documented | Families use one type field each |
 | S4 | A fresh wiki needs its first page created in the web UI before `git push` works | `gamespec init` may need one manual step |
 | S5 | Issue fields/types are available on personal accounts for your repo and plan (they're in the API description; may be in preview) | R3 depends on it |
 | S6 | Godot 4 C# Web export status for your Godot version | R6 assumes it's unsupported |
@@ -73,7 +78,7 @@ gantt
     axisFormat %s
     section M0 Format
     Normative spec + JSON Schemas          :m0a, 0, 2
-    Templates for the 10 families          :m0b, after m0a, 2
+    Templates for the 12 families          :m0b, after m0a, 2
     section M1 Check
     Parser + model                         :m1a, after m0a, 2
     Rules GS1xx-GS3xx, GS5xx, GS7xx        :m1b, after m1a, 3

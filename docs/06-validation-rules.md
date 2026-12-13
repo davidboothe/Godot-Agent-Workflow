@@ -44,7 +44,7 @@ flowchart TB
 
 | ID | Rule | Sev | Fix |
 |----|------|:---:|:---:|
-| GS101 | Required issue fields set (issue type, Spec type, Tier, Spec status) and consistent (Spec type belongs to the issue type's family) | ⛔ | |
+| GS101 | Required issue fields set (issue type, the family's type field, Tier, Spec status); no other family's type field is set | ⛔ | |
 | GS102 | Required sections for `type` × `tier` present | ⛔ | 🔧 inserts stub |
 | GS103 | Sections in canonical order | ⛔ | 🔧 reorders |
 | GS104 | Heading text exactly matches canonical names | ⛔ | 🔧 |

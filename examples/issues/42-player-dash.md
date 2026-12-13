@@ -2,8 +2,8 @@
 Example body of GitHub issue #42 · title: "Player dash"
 Native GitHub data (the truth for metadata, decision R3):
   Issue type:  Gameplay
-  Fields:      Spec type = mechanic · Tier = M · Spec status = ready · Pillars = fast-movement, readable-combat
-               Systems = movement, player, hud · Spec format = 1 · Approved by / Approved at / Spec hash = (empty until approved)
+  Fields:      Gameplay type = mechanic · Tier = M · Spec status = ready · Pillars = fast-movement, readable-combat
+               Systems = movement, player, hud · Spec format = 1 · Approval = (empty until approved)
   Blocked by:  #40
   Sub-issues:  #43–#48 (created by `gamespec slice`)
 -->

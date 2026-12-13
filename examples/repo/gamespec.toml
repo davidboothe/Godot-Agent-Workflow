@@ -15,20 +15,22 @@ wiki = true                                # living docs + images in davidboothe
 assets_dir = "_assets"                     # where rendered images go inside the wiki repo
 
 # Native GitHub data is the truth for metadata (R3). `gamespec init` creates these.
-[github.issue_types]       # one native issue type per family
-families = ["Foundation", "Discovery", "Gameplay", "Content", "Interface",
-            "Presentation", "Systems", "Release", "Quality", "Meta"]
+[github.issue_types]       # one native issue type per family; GitHub's default Task/Bug/Feature are disabled
+families = ["Concept", "Gameplay", "World", "Narrative", "Art", "Audio",
+            "UI/UX", "Tech", "Tools", "QA", "Platform", "Release"]
 
-[github.fields]            # custom issue fields (personal account or org level)
-spec_type   = { name = "Spec type",   data_type = "single_select" }   # the 70 fine-grained types
-tier        = { name = "Tier",        data_type = "single_select", options = ["S", "M", "L"] }
-status      = { name = "Spec status", data_type = "single_select", options = ["draft", "clarifying", "ready", "approved", "in-progress", "verifying", "done", "archived", "rejected"] }
-pillars     = { name = "Pillars",     data_type = "multi_select" }    # options synced from the Constitution wiki page
-systems     = { name = "Systems",     data_type = "multi_select" }    # options synced from System-* wiki pages
-approved_by = { name = "Approved by", data_type = "text" }
-approved_at = { name = "Approved at", data_type = "date" }
-spec_hash   = { name = "Spec hash",   data_type = "text" }
-format      = { name = "Spec format", data_type = "number" }
+# One spec-type field per family, pinned only to that issue type (options = the family's
+# spec types + epic, task, chore, docs). `gamespec init` creates them from the built-in catalog.
+[github.family_type_fields]
+name_pattern = "{family} type"     # "Gameplay type", "Art type", …
+
+[github.fields]            # shared custom fields (pinned to every family)
+tier     = { name = "Tier",        data_type = "single_select", options = ["S", "M", "L"] }
+status   = { name = "Spec status", data_type = "single_select", options = ["draft", "clarifying", "ready", "approved", "in-progress", "verifying", "done", "archived", "rejected"] }
+pillars  = { name = "Pillars",     data_type = "multi_select" }    # options synced from the Constitution wiki page
+systems  = { name = "Systems",     data_type = "multi_select" }    # options synced from System-* wiki pages
+approval = { name = "Approval",    data_type = "text" }            # "@user · 2026-12-13 · b3:9f2c…", written by `gamespec approve`
+format   = { name = "Spec format", data_type = "number" }
 
 [approval]                 # R5: configurable per project
 agents_may_approve = ["S"]                 # tiers an agent may approve: [] = never, ["S","M","L"] = always

@@ -1,6 +1,6 @@
 <!--
 Example body of GitHub issue #51 · title: "Dash clips through thin walls at 30 fps"
-Native GitHub data: Issue type = Quality · Spec type = bug · Tier = S · Spec status = draft
+Native GitHub data: Issue type = QA · QA type = bug · Tier = S · Spec status = draft
                     Pillars = fast-movement · Systems = movement · Blocked by: none · Related: #42
 -->
 
