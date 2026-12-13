@@ -1,0 +1,24 @@
+# Example project config for gspec (proposed format, not yet implemented)
+version = "0.1"          # gspec version this repo is pinned to
+id_prefix = "GS"
+
+[game]
+name = "Example Platformer"
+godot = "4.5"
+language = "gdscript"    # gdscript | csharp | mixed
+platforms = ["desktop", "deck", "web"]
+
+[areas]
+list = ["player", "combat", "enemies", "world-1", "ui", "audio"]
+
+[tracker]
+kind = "github"
+repo = "davidboothe/example-platformer"
+
+[readability]
+max_paragraph_words = 80
+max_intent_sentences = 3
+read_time_minutes = { S = 2, M = 5, L = 10 }
+
+[verify]
+test_framework = "gut"   # gut | gdunit4

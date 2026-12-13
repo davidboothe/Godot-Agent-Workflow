@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="gspec:viewport" content="960x540">
+<meta name="gspec:states" content="ready,cooling">
+<title>GS-0042 HUD mockup: dash pips</title>
+<style>
+  /* In a real repo these tokens come from gamespec/ui/theme.css */
+  :root { --bg:#1b2233; --panel:#0e1320cc; --hp:#e5484d; --hp-bg:#3a1d22; --pip:#5ad1ff; --pip-dim:#23465a; --text:#e8ecf4; --font: ui-monospace, "Cascadia Mono", Menlo, monospace; }
+  html,body { margin:0; width:960px; height:540px; overflow:hidden; font-family:var(--font); color:var(--text); }
+  body { background:
+    linear-gradient(#0000 70%, #2b3a2b 70% 74%, #1e281e 74%),
+    radial-gradient(circle at 70% 30%, #34405e, var(--bg) 60%); }
+  .ghost-world { position:absolute; inset:0; }
+  .ghost-world .player { position:absolute; left:300px; top:338px; width:24px; height:40px; background:#ffd166; border-radius:4px; }
+  .ghost-world .slime { position:absolute; left:640px; top:352px; width:40px; height:26px; background:#7bd389; border-radius:20px 20px 4px 4px; }
+  .ghost-world .label { position:absolute; font-size:11px; opacity:.55; }
+  .hud { position:absolute; left:20px; top:20px; padding:10px 12px; background:var(--panel); border-radius:8px; display:grid; gap:8px; }
+  .hp { display:flex; gap:4px; }
+  .hp i { width:22px; height:14px; background:var(--hp); border-radius:3px; display:block; }
+  .hp i.empty { background:var(--hp-bg); }
+  .pips { display:flex; gap:8px; align-items:center; }
+  .pip { width:22px; height:22px; border-radius:50%; position:relative; background:var(--pip-dim); }
+  .pip::after { content:""; position:absolute; inset:0; border-radius:50%;
+    background:conic-gradient(var(--pip) calc(var(--fill) * 1turn), transparent 0); }
+  .pip.small { width:14px; height:14px; }
+  .caption { font-size:11px; opacity:.7; }
+  .callout { position:absolute; font-size:12px; background:#fff1; border:1px dashed #fff6; padding:4px 6px; border-radius:4px; }
+  body[data-state="ready"]   .pip.ground { --fill: 1; box-shadow:0 0 10px var(--pip); }
+  body[data-state="cooling"] .pip.ground { --fill: .35; }
+  body[data-state="ready"]   .pip.air { display:none; }
+  body[data-state="cooling"] .pip.air { --fill: 1; }
+  body[data-state="cooling"] .ghost-world .player { top:250px; box-shadow:-18px 0 0 #ffd16655, -36px 0 0 #ffd16622; }
+  .state-tag { position:absolute; right:16px; bottom:12px; font-size:12px; opacity:.6; }
+</style>
+</head>
+<body data-state="ready">
+  <div class="ghost-world">
+    <div class="player"></div><div class="label" style="left:290px;top:384px">player</div>
+    <div class="slime"></div><div class="label" style="left:640px;top:384px">slime</div>
+  </div>
+  <div class="hud">
+    <div class="hp"><i></i><i></i><i></i><i class="empty"></i><i class="empty"></i></div>
+    <div class="pips"><div class="pip ground"></div><div class="pip small air"></div><span class="caption">DASH</span></div>
+  </div>
+  <div class="callout" style="left:200px;top:58px">① ground pip: full = ready, radial fill while cooling ({dash_cooldown})</div>
+  <div class="callout" style="left:200px;top:88px">② air pip: only visible while airborne, shows {air_dashes} left</div>
+  <div class="state-tag">GS-0042 · HUD · state: <b id="st"></b></div>
+  <script>document.getElementById('st').textContent = document.body.dataset.state;</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+# 07 · Tooling Architecture (Rust)
+
+> **Status:** Exploration draft, proposal for review · **Read time:** 8 min · **Next:** [08 · Distribution](08-distribution.md)
+
+## TL;DR
+
+- **One static Rust binary, `gspec`**, that runs as a CLI, an MCP server and a GitHub Action. No Node or Python runtime is required.
+- **JavaScript runs only inside a headless browser**, and only for two jobs: validating and rendering Mermaid, and screenshotting HTML mockups. Rust drives Chromium directly over the DevTools protocol; there is no Node process.
+- **Everything else is pure Rust:** markdown parsing, linting, `gspec-*` block → SVG, SVG → PNG, Godot project parsing, GitHub sync.
+- Target: `gspec check` on a 100-spec repo in **< 200 ms**.
+
+## Command surface
+
+| Command | Does | Needs browser? | Needs network? |
+|---------|------|:--:|:--:|
+| `gspec init [--agents]` | Scaffolds `gamespec/`, constitution, `gspec.toml`, agent files, issue forms, CI workflow | | |
+| `gspec new --type T [--from I-n]` | Creates a spec from the type template | | |
+| `gspec promote <brainstorm> <card>` | Brainstorm card → spec | | |
+| `gspec check [paths] [--format text\|json\|sarif] [--pr]` | Runs the rules | | |
+| `gspec fix` | Applies safe autofixes | | |
+| `gspec render` | `gspec-*` → SVG/PNG; Mermaid validation; HTML mockups → PNG | Mermaid & HTML only | |
+| `gspec review <id>` | Builds the single-file review HTML (optionally serves it with live reload) | for renders | |
+| `gspec approve <id>` | Human gate; writes the approval hash | | |
+| `gspec sync [<id>]` | Pushes the issue body, labels, sub-issues and images to the tracker | | ✅ |
+| `gspec slice <id>` | Tasks table → sub-issues | | ✅ |
+| `gspec verify <id>` | Runs Godot tests (if configured), drift checks, emits the playtest script | Godot binary optional | |
+| `gspec archive <id>` | Applies deltas to `systems/`, moves to `archive/` | | |
+| `gspec status` | Board-like summary of all specs | | |
+| `gspec schema` | Prints JSON Schemas (frontmatter, tuning, config) | | |
+| `gspec mcp` | MCP server on stdio exposing the commands as typed tools | | |
+| `gspec doctor` | Checks the environment: browser, Godot, token, versions | | |
+
+## Crate layout
+
+```mermaid
+flowchart TB
+    cli["gspec-cli<br/><i>clap, output formats</i>"]
+    mcp["gspec-mcp<br/><i>rmcp stdio server</i>"]
+    core["gspec-core<br/><i>workspace, config, lifecycle</i>"]
+    model["gspec-model<br/><i>types + JSON Schema (schemars)</i>"]
+    parse["gspec-parse<br/><i>markdown → spec AST w/ spans</i>"]
+    rules["gspec-rules<br/><i>rule registry, diagnostics, autofix</i>"]
+    godot["gspec-godot<br/><i>project.godot, .tscn, .gd/.cs exports, class DB</i>"]
+    render["gspec-render<br/><i>gspec-* → SVG, resvg → PNG</i>"]
+    browser["gspec-browser<br/><i>chromiumoxide: mermaid + HTML screenshots</i>"]
+    review["gspec-review<br/><i>single-file HTML (minijinja)</i>"]
+    tracker["gspec-tracker<br/><i>Tracker trait</i>"]
+    gh["gspec-github<br/><i>REST via octocrab</i>"]
+    agents["gspec-agents<br/><i>AGENTS.md, skills, rules files</i>"]
+
+    cli --> core
+    mcp --> core
+    core --> rules & render & review & tracker & agents
+    rules --> parse & godot & model
+    parse --> model
+    render --> parse
+    render -.optional.-> browser
+    review --> render
+    tracker --> gh
+```
+
+## Key dependency choices
+
+| Need | Choice | Why | Alternatives |
+|------|--------|-----|--------------|
+| CLI | `clap` (derive) | Standard; generates shell completions and man pages | — |
+| Markdown AST with positions | `comrak` (GFM) | Source positions for diagnostics and autofix; GFM tables | `markdown-rs` (mdast), `pulldown-cmark` (faster, flatter) |
+| YAML frontmatter | **open question**: `serde_yaml` is unmaintained | Needs to be strict (no YAML 1.1 surprises like `no` → false) | `serde_norway`, `serde_yaml_ng`, `saphyr`; or **TOML frontmatter** (`+++`) with the first-class `toml` crate |
+| Config | `toml` | Rust-native, strict | — |
+| Schemas | `schemars` | Same types produce the JSON Schema for non-Rust agents | — |
+| Diagnostics | `miette` | Pretty spans in a terminal; JSON/SARIF serialization is our own | `ariadne`, `codespan-reporting` |
+| SVG for typed blocks | Hand-written SVG builders | Deterministic output, golden-testable, tiny | `svg` crate |
+| SVG → PNG | `resvg` | Pure Rust, deterministic, no browser | — |
+| Browser | `chromiumoxide` (CDP) | Drives Chrome/Chromium from Rust; no Node | `headless_chrome`, `fantoccini` (WebDriver) |
+| Mermaid | Bundled `mermaid.min.js` (pinned) loaded into the headless page | The only reference implementation; GitHub uses it too | Pure-Rust renderers (watch list; none is complete yet) |
+| GDScript `@export` | `tree-sitter` + `tree-sitter-gdscript` | Real parse, robust to formatting | Regex (fragile) |
+| C# `[Export]` | `tree-sitter-c-sharp` | Same approach | Roslyn (needs .NET) |
+| `.tscn` / `project.godot` | Hand-written parser | The format is small and INI-like with Godot variants | — |
+| Godot class DB | Generated from `extension_api.json` per version, embedded | Validates node classes offline | Query a Godot binary at runtime |
+| Hashing | `blake3` | Fast content hashes for approval and render freshness | `sha2` |
+| GitHub | `octocrab` | Typed REST; sub-issues via raw REST | `reqwest` directly |
+| MCP | `rmcp` (official Rust SDK) | Typed tools, stdio transport | — |
+| Templates | `minijinja` | Spec templates, review page, agent files | `askama` (compile-time) |
+| Tests | `insta` snapshots + fixture repos | Golden files for diagnostics, SVGs, issue bodies | — |
+
+## Where JavaScript is (and isn't)
+
+```mermaid
+flowchart LR
+    subgraph Rust["gspec process (Rust)"]
+        P["parse + rules"]
+        R["typed blocks → SVG/PNG"]
+        D["CDP driver"]
+    end
+    subgraph Chromium["headless Chromium (sandboxed)"]
+        MJ["mermaid.min.js<br/>(embedded in gspec binary)"]
+        HM["your mockup.html"]
+    end
+    D -->|"load page, inject diagram"| MJ
+    MJ -->|"SVG or parse error"| D
+    D -->|"open file, set viewport"| HM
+    HM -->|"PNG screenshot"| D
+    N["❌ no Node.js<br/>❌ no npm install<br/>❌ no node_modules"]
+```
+
+- **When no browser is available**, `gspec check` still runs every rule except GS402 (full Mermaid parse). Instead, a Rust **subset parser** for `stateDiagram-v2` and `flowchart` extracts states and edges for the cross-checks (GS403, GS407, GS408) and catches common syntax errors. `gspec doctor` says what's missing.
+- **GitHub-hosted runners already have Chrome**, and so do the Claude Code cloud containers. Locally, `gspec` finds Chrome, Edge or Chromium automatically, or uses the path set in `gspec.toml`.
+- **Why not Node for mockups?** You don't need it. An HTML mockup is just a file, and the browser is the renderer. Node would only be orchestration, and Rust does that better.
+
+## HTML mockup conventions
+
+Mockups are plain HTML with a tiny contract, so screenshots are deterministic:
+
+```html
+<!-- gamespec/changes/0042-player-dash/assets/hud-mockup.html -->
+<!doctype html>
+<meta name="gspec:viewport" content="1920x1080">
+<meta name="gspec:states" content="ready,cooling">   <!-- one PNG per state -->
+<link rel="stylesheet" href="../../../ui/theme.css">  <!-- shared game theme tokens -->
+<body data-state="ready"> … </body>
+```
+
+- One PNG per declared state (`hud-mockup.ready.png`, `hud-mockup.cooling.png`). The state is applied via `data-state`.
+- A shared `gamespec/ui/theme.css` keeps mockups consistent with the game's palette and fonts, and can later be generated from a Godot `Theme` resource.
+- No network access is allowed during the screenshot (blocked via CDP), so renders are reproducible.
+
+## Godot integration points
+
+```mermaid
+flowchart LR
+    S["spec.md"] -->|"tuning export:"| E["@export vars<br/>(.gd / .cs)"]
+    S -->|"Input table"| PG["project.godot [input]"]
+    S -->|"gspec-scene"| T[".tscn files"]
+    S -->|"layers"| PL["project.godot [layer_names]"]
+    S -->|"assets"| FS["res:// files"]
+    S -->|"verify"| GT["Godot headless:<br/>GUT / gdUnit4 tests"]
+    G["gspec-godot"] -.reads.-> E & PG & T & PL & FS
+    G -.runs.-> GT
+```
+
+**Future (not v1):** a small Godot editor plugin, `addons/gspec/`, that shows the linked spec for the selected scene and live tuning sliders bound to the `gspec-tuning` ranges. The binary stays the source of rules; the plugin only shells out to `gspec --format json`.
+
+## Determinism guarantees
+
+| Guarantee | How |
+|-----------|-----|
+| Same input → byte-identical output | Sorted maps, fixed float formatting, no timestamps in renders |
+| Renders are reproducible | Pinned mermaid.js inside the binary, fixed fonts embedded, network blocked |
+| Freshness is checkable | Each rendered asset has a `.gspec.json` sidecar with the source hash and gspec version |
+| Format evolution is safe | `gspec: 1` in frontmatter; `gspec migrate` upgrades specs between format versions |
+
+## Performance targets
+
+| Operation | Target |
+|-----------|--------|
+| `check` a single spec | < 20 ms |
+| `check` 100 specs + Godot project cross-checks | < 200 ms |
+| Render all `gspec-*` blocks for one spec | < 50 ms |
+| Mermaid render (warm browser) | < 150 ms per diagram |
+| Binary size | < 25 MB (with embedded mermaid.js + class DB) |
