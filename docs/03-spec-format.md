@@ -11,7 +11,7 @@
 - **A fixed section order** (15 slots). The issue type and tier decide which slots are required, optional, or omitted.
 - **Inline markers** the tool understands: `REQ-…` IDs, `{tuning_param}` refs, `[?]` open questions, `#42` issue links.
 - **Typed blocks** for game visuals: `gamespec-tuning` (TOML), `gamespec-map`, `gamespec-frames`, `gamespec-scene`, `gamespec-wire`, `gamespec-shapes`.
-- **Images:** people attach them to issues as usual. Agents and CI can't (there's no API for it), so gamespec pushes its renders to the wiki repo and links them. See [Images](#images).
+- **Images and videos are real issue attachments** (`user-attachments`), uploaded by gamespec the same way `gh --attach` does. CI jobs with only `GITHUB_TOKEN` fall back to wiki-hosted images. See [Images and videos](#images-and-videos).
 
 ## Where everything lives
 
@@ -25,7 +25,7 @@ flowchart LR
     subgraph Wiki["GitHub Wiki (separate git repo)"]
         CON["Constitution"]
         SYS["System-Movement"]
-        IMG["_assets/issue-42/*.png"]
+        IMG["_assets/: mockup sources,<br/>CI-fallback images"]
     end
     subgraph Code["Game repo: code only"]
         CFG["gamespec.toml"]
@@ -36,7 +36,7 @@ flowchart LR
     T -->|"PRs: Closes #44"| SRC
     CH -->|"gamespec archive<br/>deltas merged"| SYS
     CON -.->|"checked against"| CH
-    IMG -.->|"linked"| CH
+    IMG -.->|"rendered → attached"| CH
     SRC -.->|"drift checks"| CH
 ```
 
@@ -54,7 +54,8 @@ flowchart LR
 | Dependencies | Native "blocked by" | REST: `issues/{n}/dependencies/blocked_by` |
 | Constitution | Wiki page `Constitution` | R1 |
 | Living system docs | Wiki pages `System-<Name>` | R1 |
-| Rendered images | Wiki repo `_assets/issue-<n>/` | See below |
+| Rendered images, videos | Issue attachments (`user-attachments`) | See below; wiki `_assets/` only as CI fallback |
+| HTML mockup sources | Wiki repo `_assets/issue-<n>/` | Attachments can't be HTML |
 | Tool config | `gamespec.toml` in the game repo | The CLI and CI need it next to the code they cross-check |
 
 > **Verified against GitHub's REST API description (Dec 2026):** personal accounts *and* orgs can define issue types (`/user/issue-types`) and custom issue fields (`/user/issue-fields`: text, number, date, single select, multi select). Issues expose `type`, `issue_field_values`, sub-issues and dependencies. Setting field values needs push access. For a public repo, fields should use `visibility = "all"`.
@@ -63,16 +64,26 @@ flowchart LR
 
 A GitHub issue body holds at most **65,536 characters**. The full dash example is about 15,000. Rule GS110 warns at 50,000 and errors at 60,000. The fix is always to **split**: an L-tier spec becomes an `epic` whose children are separate specs.
 
-### Images
+### Images and videos
 
-| Who | How | Works today? |
-|-----|-----|:---:|
-| **You** (web or mobile app) | Drag, paste or pick an image/video into the issue as usual; GitHub hosts it as a `user-attachments` link | ✅ |
-| **Agents and CI** | No API exists for issue attachments. The REST API's only upload endpoints are release assets and SARIF. So `gamespec render 42` pushes PNG/SVG to the wiki repo under `_assets/issue-42/` and links them from the issue | ✅ (via the wiki) |
+**Agents can attach images and videos exactly like a person.** Since GitHub CLI v2.99 (August 2026), `gh issue create|edit|comment --attach <file>` uploads to GitHub's own `user-attachments` storage with an ordinary token, and rewrites local `![alt](./shot.png)` references in the body to the uploaded URL. *(Verified: [GitHub docs](https://github.com/github/docs/blob/main/content/github-cli/github-cli/attaching-files-with-github-cli.md), `cli/cli` `internal/attachments/client.go`.)*
 
-- Both kinds of link pass the checker.
-- HTML mockup **sources** live next to the renders (`_assets/issue-42/hud-mockup.html`), so they can be edited and re-rendered.
-- **To verify in a spike:** that wiki-hosted images render inside issues for *private* game repos (they do for public ones), and that Mermaid renders on wiki pages.
+```mermaid
+flowchart LR
+    W["scratch file<br/>![HUD](./hud.ready.png)<br/>./clip.mp4"] -->|"gamespec push 42"| U["upload each local file<br/>uploads.github.com/user-attachments/assets"]
+    U --> R["body rewritten to<br/>github.com/user-attachments/assets/&lt;uuid&gt;"]
+    R --> I["issue #42: images inline,<br/>videos with a player"]
+```
+
+| Route | Images inline | Videos with a player | Works with | Notes |
+|-------|:---:|:---:|-----------|-------|
+| **`user-attachments` upload** (default) | ✅ | ✅ | User tokens with **push access**: your `gh auth` token, a fine-grained PAT, Copilot/Claude agents running as you | The same thing drag-and-drop does. Private-repo uploads are visible only to people with access; public-repo uploads are effectively public |
+| **CI fallback:** wiki repo `_assets/` | ✅ | ❌ (link only) | Actions `GITHUB_TOKEN` | `GITHUB_TOKEN` and most App installation tokens get 404 on the upload endpoint today (open issue cli/cli#14309) |
+
+- **Supported types:** png, jpg, gif, webp, svg, mp4, mov, webm. Size limit: 10 MB (free plans), up to 100 MB for video on paid plans. Use H.264 for video.
+- **Videos must come from `user-attachments`.** GitHub strips `<video>` tags pointing anywhere else, and externally hosted videos only show as links. A video URL needs its own paragraph to get a player.
+- **HTML mockup sources** can't be attachments (wrong file type). They go in the wiki repo (`_assets/issue-42/hud-mockup.html`), and the rendered PNGs are attached to the issue.
+- **How gamespec uploads:** it calls the same endpoint gh uses, or shells out to `gh ≥ 2.99` (see [07](07-tooling-architecture.md)). The endpoint isn't in the public REST description, so gamespec keeps the wiki fallback and `gamespec doctor` reports which route will be used.
 
 ## No metadata block in the body
 
@@ -154,7 +165,7 @@ Every spec uses the **same headings in the same order**. Tiers and types switch 
 | **Touches** | #12 movement · player · hud |
 | **Review focus** | ① state diagram ② tuning ranges ③ HUD mockup |
 
-![hero](https://github.com/OWNER/REPO/wiki/_assets/issue-42/dash-states.svg)
+![hero](https://github.com/user-attachments/assets/<uuid>)
 ```
 
 **Review focus** tells the reviewer which two or three visuals matter most for this spec.

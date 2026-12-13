@@ -1,6 +1,6 @@
 # 09 · Open Questions & Proposed Build Plan
 
-> **Status:** Rounds 1–2 decided · round 3 open (3 questions) · 6 spikes listed · **Read time:** 4 min
+> **Status:** Rounds 1–2 decided (R2 corrected) · round 3 open (3 questions) · spikes listed · **Read time:** 4 min
 
 ## Decision log (round 1, 2026-12-13)
 
@@ -14,7 +14,7 @@
 | D6 | Language | **Always C#** | Examples, constitution and drift checks are C#-first (`[Export]`, gdUnit4) |
 | D7 | Test framework | **Support both** | gdUnit4 is the default (it tests C# directly); GUT kept for GDScript tool scripts |
 | D8 | Should gamespec call an AI model? | **Undecided: review the SDLC first** | See the [SDLC review page](https://claude.ai/artifact/RXVnfcM7yK8Fmv1YGMGxpW) |
-| D9 | Images | **Attach them to issues** | People attach as usual; agents/CI can't (no API), so their renders go to the wiki repo (see R2) |
+| D9 | Images | **Attach them to issues** | Done for real: agents attach images and videos like people do (see R2) |
 | D10 | Hi-fi mockups | **HTML for v1** | Unchanged |
 
 ## Decision log (round 2)
@@ -22,7 +22,7 @@
 | # | Question | Decision | What changed |
 |---|----------|----------|--------------|
 | R1 | Where living docs live | **GitHub Wiki** | `Constitution` and `System-*` wiki pages; `archive` pushes to `REPO.wiki.git` |
-| R2 | Images | **You: "you can attach images and videos to issues."** True for people (web and app). Re-checked GitHub's official REST API description: there is **no endpoint to upload issue attachments**; the only upload endpoints are release assets and SARIF. So agents and CI still can't attach | People attach normally; agent renders go to the wiki repo's `_assets/` (follows from R1, keeps them out of the codebase). Confirm in round 3 (Q1) |
+| R2 | Images | **You were right.** Since gh v2.99 (Aug 2026), `gh issue create/edit/comment --attach` uploads images *and videos* to `user-attachments` with a normal token, the same as drag-and-drop. I had checked only the REST API description, and the endpoint isn't listed there. Verified in GitHub's docs and the gh source | Images and videos are real issue attachments; gamespec uploads them itself. Wiki `_assets/` keeps only HTML mockup sources and a CI fallback |
 | R3 | Truth for type/status/tier | **Native GitHub fields** | Re-checked the API: personal accounts can define **issue types** and **custom issue fields** (text, number, date, single/multi select). The TOML block is gone from issue bodies |
 | R4 | Which repo | **The game repo** | Unchanged |
 | R5 | Agents approving | **Configurable per project** | `[approval] agents_may_approve = ["S"]` in `gamespec.toml`; rule GS708 |
@@ -33,7 +33,7 @@
 
 | # | Question | Options | Recommendation |
 |---|----------|---------|----------------|
-| Q1 | Where do **agent-made** images go? (Yours are normal attachments.) | Wiki repo `_assets/` · a "gamespec-assets" release (release assets *do* have an upload API) · agents make no images, only Mermaid/text visuals | **Wiki repo.** Lives with the living docs, outside the codebase, plain git |
+| Q1 | CI jobs with only `GITHUB_TOKEN` can't upload attachments yet. What should they do? | Fall back to wiki-hosted images, no videos · use a bot account's PAT stored as a secret so CI can attach videos too · CI never posts media | **Fall back to the wiki**, and revisit when cli/cli#14309 is fixed. Most media comes from agents running as you anyway |
 | Q2 | Native **issue type** = ? | The 10 families · just Feature/Bug/Task · none (fields only) | **The 10 families.** Readable colored chips; the 70 fine types go in the *Spec type* field |
 | Q3 | Wikis have no pull requests. How does `archive` change wiki pages? | Push directly and link the wiki commit in the closing comment · post the proposed wiki diff on the issue and wait for 👍 first | **Post the diff, wait for 👍** for MODIFIED/REMOVED rules; direct push for pure ADDED |
 
@@ -41,7 +41,8 @@
 
 | # | Check | Why it matters |
 |---|-------|----------------|
-| S1 | Wiki-hosted images render inside issues of a **private** repo | Game repos may be private; it works for public ones |
+| S1 | The upload endpoint works with the token types we'll use (gh login, fine-grained PAT, Claude/Copilot agents) on your repos | Attachments are the main media route |
+| S1b | Wiki-hosted fallback images render in **private** repo issues | Only matters for the CI fallback |
 | S2 | Mermaid renders on wiki pages | System pages rely on diagrams |
 | S3 | Max options in a single-select issue field (Spec type needs 70) | Fallback: one Spec type field per family, or a label |
 | S4 | A fresh wiki needs its first page created in the web UI before `git push` works | `gamespec init` may need one manual step |

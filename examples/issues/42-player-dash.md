@@ -186,9 +186,9 @@ One pip under the health bar. Full = ready, radial fill while cooling. The secon
 
 | State: ready | State: cooling |
 |---|---|
-| ![HUD ready](../wiki/_assets/issue-42/hud-mockup.ready.png) | ![HUD cooling](../wiki/_assets/issue-42/hud-mockup.cooling.png) |
+| ![HUD ready](../wiki/_assets/issue-42/hud-mockup.ready.png) <!-- gamespec:render src=hud-mockup.html state=ready --> | ![HUD cooling](../wiki/_assets/issue-42/hud-mockup.cooling.png) <!-- gamespec:render src=hud-mockup.html state=cooling --> |
 
-Source: [`hud-mockup.html`](../wiki/_assets/issue-42/hud-mockup.html). In the real issue, images are linked from the wiki repository (`_assets/issue-42/`), outside the codebase.
+Source: [`hud-mockup.html`](../wiki/_assets/issue-42/hud-mockup.html) (wiki repo). In the real issue, the two PNGs are issue attachments (`github.com/user-attachments/assets/…`), uploaded by `gamespec push`.
 
 ### Feedback cues
 

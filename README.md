@@ -27,7 +27,7 @@ flowchart LR
 
 ## See it in practice
 
-Specs live in GitHub issues; living docs and agent-made images live in the GitHub wiki. These files show what each looks like:
+Specs live in GitHub issues, with images and videos as real issue attachments; living docs live in the GitHub wiki. These files show what each looks like:
 
 | Example | Shows |
 |---------|-------|
@@ -36,7 +36,7 @@ Specs live in GitHub issues; living docs and agent-made images live in the GitHu
 | [`issues/37-brainstorm-world-1-enemies.md`](examples/issues/37-brainstorm-world-1-enemies.md) | Loose brainstorm mode with idea cards |
 | [`wiki/Constitution.md`](examples/wiki/Constitution.md) | Wiki page: pillars and engineering rules |
 | [`wiki/System-Movement.md`](examples/wiki/System-Movement.md) | Wiki page: a living system doc that closed specs merge into |
-| [`wiki/_assets/issue-42/`](examples/wiki/_assets/issue-42/) | Agent-made images in the wiki repo: mockup source + rendered PNGs |
+| [`wiki/_assets/issue-42/`](examples/wiki/_assets/issue-42/) | The HUD mockup's HTML source (kept in the wiki) and its rendered PNGs (attached to the real issue) |
 | [`repo/gamespec.toml`](examples/repo/gamespec.toml) | The only gamespec file in the game's codebase: fields, approval policy, hooks |
 
 **Decisions:** rounds 1–2 are logged in [09](docs/09-open-questions.md); round 3 has three questions and six spikes.

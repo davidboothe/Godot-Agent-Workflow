@@ -5,7 +5,7 @@
 ## TL;DR
 
 - A game spec answers **six questions**: *Why is it fun? What does the player do? How does it behave? Where does it happen? What does it look, sound and feel like? How do we know it works?*
-- Most answers are better shown than told. Below is a catalog of **24 visual aid types**, each tied to a section and a renderer.
+- Most answers are better shown than told. Below is a catalog of **25 visual aid types**, each tied to a section and a renderer.
 - Everything in this doc becomes a **section** or a **block type** in the [spec format](03-spec-format.md).
 
 ## The six questions → spec sections
@@ -79,9 +79,10 @@ Legend: **GH** = renders natively in GitHub markdown. **gamespec** = rendered by
 | V19 | **Input map** | Actions × devices | Table, optional controller diagram SVG | ✅ | ✓ actions exist in `project.godot` |
 | V20 | **Feedback cue table** | Juice: event → VFX/SFX/shake/haptic | Table | ✅ | ✓ every state transition has a cue or an explicit "none" |
 | V21 | **Idea / priority quadrant** | Brainstorm: fun vs. cost | Mermaid `quadrantChart` / `mindmap` | ✅ | — |
-| V22 | **Before / after media** | Bugs, polish, regressions | PNG/GIF/MP4 links | ✅ | ✓ files exist |
+| V22 | **Before / after media** | Bugs, polish, regressions | PNG/GIF/MP4 issue attachments | ✅ | ✓ links resolve |
 | V23 | **Reference board** | Art direction, feel references | Image grid + "what to take from each" | ✅ | — |
 | V24 | **Hitbox / collision diagram** | Hurtboxes, layers, masks | ` ```gamespec-shapes ` → SVG; plus layer matrix table | ✅ (text) | ✓ layers named in `project.godot` |
+| V25 | **Gameplay clip** | Feel references, prototype captures, bug repros, polish before/after, playtest moments | MP4/WebM issue attachment (plays inline); captured with Godot's Movie Maker mode (`--write-movie`) or a screen recorder | ✅ | ✓ ≤ size limit; H.264; on its own line |
 
 ### Rendering strategy at a glance
 
@@ -99,13 +100,14 @@ flowchart LR
         G4["gamespec-scene"] --> SVG4["SVG"]
         H["mockup.html"] -->|"headless Chromium<br/>(driven from Rust)"| PNG["PNG"]
     end
-    Rendered -->|"pushed to the wiki repo,<br/>linked from the issue"| Native
+    Rendered -->|"attached to the issue<br/>(user-attachments)"| Native
 ```
 
 Rule of thumb:
 - **Mermaid first.** GitHub renders it, agents write it well, and it diffs cleanly.
 - **`gamespec-*` blocks** for game-specific visuals Mermaid can't express (tile maps, frame data, wireframes). Their source is readable text, so they still mean something on GitHub before rendering.
-- **HTML mockups** only for hi-fi UI. The PNG goes in the wiki repo, so the issue shows it without a build.
+- **HTML mockups** only for hi-fi UI. The PNG is attached to the issue, so it shows without a build.
+- **Video** whenever motion is the point: feel, timing, juice, bugs. Videos are attached to the issue and play inline.
 
 ## Minimum visuals by type (preview)
 

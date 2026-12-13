@@ -89,7 +89,9 @@ flowchart TB
 | GS402 | Mermaid block parses (validated during render) | ⛔ | |
 | GS403 | State names in `stateDiagram` match the states named in REQ `WHILE` clauses | ⚠️ | |
 | GS404 | `gamespec-map` legend covers all glyphs; rows equal width | ⛔ | |
-| GS405 | Rendered images are fresh (source hash matches the sidecar in the wiki's `_assets/`) | ⛔ | 🔧 re-render |
+| GS405 | Rendered images are fresh: each one carries a `<!-- gamespec:render src=… hash=… -->` marker, and the hash matches the current source | ⛔ | 🔧 re-render + re-attach |
+| GS410 | Videos are `user-attachments` URLs on their own line (other hosts don't get a player) | ⚠️ | |
+| GS411 | Local file references (`./shot.png`) left in a pushed body (upload didn't happen) | ⛔ | 🔧 attach |
 | GS406 | Image links resolve; alt text present | ⛔ | |
 | GS407 | UI-flow graph: every screen reachable and has a back/exit edge | ⚠️ | |
 | GS408 | Dialogue/quest graph has no dead ends (except marked terminals) | ⚠️ | |

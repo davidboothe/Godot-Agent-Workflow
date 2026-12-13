@@ -110,7 +110,7 @@ sequenceDiagram
     Agent->>You: 2 questions, with suggestions
     You->>Agent: answers
     Agent->>G: gamespec render 42 && gamespec push 42
-    G->>GH: images → wiki repo, body + fields updated
+    G->>GH: images/videos attached (user-attachments), body + fields updated
     GH-->>You: issue #42 on your phone: TL;DR, diagrams, mockups
     You->>GH: 👍 or comments
     Agent->>G: gamespec approve 42 --yes (records who + hash)
@@ -158,7 +158,7 @@ Design rules for the review page:
 | Dependencies | Native "blocked by" | Relations |
 | Tasks | Sub-issues | Sub-issues / subtasks |
 | Epic | Parent issue | Project / epic |
-| Images | People: normal attachments. Agents/CI: wiki repo `_assets/` (no attachment API exists) | Attachment upload |
+| Images, videos | Issue attachments for everyone: people by drag-and-drop, agents via the same upload `gh --attach` uses. CI with `GITHUB_TOKEN`: wiki-hosted images only | Attachment upload |
 | Review | Issue comment thread + PR review | Comments |
 | Spec gate | Action on issue edits → check comment + *Spec status* field | Webhook + CLI |
 | Code gate | Action `gamespec check --pr` → SARIF annotations on PR | Generic CLI exit code |
